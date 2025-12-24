@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilingualism Interactive Master Guide</title>
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load React and ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Load Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Google Fonts: Playfair Display (Serif) & Lato (Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom Config for Tailwind -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Lato', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        paper: '#faf9f6',
+                        ink: '#1e293b',
+                        night: '#0f172a',
+                        nightPaper: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+        /* Smooth transitions for all color changes */
+        .color-transition {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a8a29e;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #78716c;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Icons ---
+        const IconWrapper = ({ children, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {children}
+            </svg>
+        );
+
+        const BookOpen = ({ className }) => <IconWrapper className={className}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></IconWrapper>;
+        const CheckCircle = ({ className }) => <IconWrapper className={className}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></IconWrapper>;
+        const ChevronDown = ({ className }) => <IconWrapper className={className}><polyline points="6 9 12 15 18 9"/></IconWrapper>;
+        const ChevronRight = ({ className }) => <IconWrapper className={className}><polyline points="9 18 15 12 9 6"/></IconWrapper>;
+        const Menu = ({ className }) => <IconWrapper className={className}><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></IconWrapper>;
+        const X = ({ className }) => <IconWrapper className={className}><path d="M18 6 6 18"/><path d="m6 6 18 18"/></IconWrapper>;
+        const Type = ({ className }) => <IconWrapper className={className}><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></IconWrapper>;
+        const Moon = ({ className }) => <IconWrapper className={className}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></IconWrapper>;
+        const Sun = ({ className }) => <IconWrapper className={className}><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41-1.41"/><path d="m19.07 4.93-1.41 1.41"/></IconWrapper>;
+        const RefreshCw = ({ className }) => <IconWrapper className={className}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></IconWrapper>;
+        const Trophy = ({ className }) => <IconWrapper className={className}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></IconWrapper>;
+        
+        const Brain = ({ className }) => <IconWrapper className={className}><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></IconWrapper>;
+        const Lightbulb = ({ className }) => <IconWrapper className={className}><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-1 1.5-2.4 1.5-3.8 0-3.3-2.7-6-6-6S6 4.7 6 8c0 1.4.5 2.8 1.5 3.8.8.8 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></IconWrapper>;
+        const Users = ({ className }) => <IconWrapper className={className}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></IconWrapper>;
+        const MessageCircle = ({ className }) => <IconWrapper className={className}><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"/></IconWrapper>;
+        const Globe = ({ className }) => <IconWrapper className={className}><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></IconWrapper>;
+
+        // --- Theme Generator ---
+        const getTheme = (colorKey, isDarkMode) => {
+            const colors = {
+                navy: {
+                    light: { primary: "text-slate-800", bg: "bg-slate-50", border: "border-slate-300", accent: "text-blue-900", lightBg: "bg-white", gradient: "from-slate-700 to-slate-900", iconBg: "bg-blue-50", highlight: "bg-blue-600" },
+                    dark: { primary: "text-slate-100", bg: "bg-slate-900", border: "border-slate-700", accent: "text-blue-300", lightBg: "bg-slate-800", gradient: "from-slate-800 to-slate-900", iconBg: "bg-slate-700", highlight: "bg-blue-500" }
+                },
+                amber: {
+                    light: { primary: "text-amber-900", bg: "bg-orange-50", border: "border-orange-200", accent: "text-amber-800", lightBg: "bg-white", gradient: "from-amber-800 to-yellow-900", iconBg: "bg-orange-50", highlight: "bg-amber-600" },
+                    dark: { primary: "text-amber-100", bg: "bg-slate-900", border: "border-amber-900", accent: "text-amber-400", lightBg: "bg-slate-800", gradient: "from-amber-900 to-yellow-900", iconBg: "bg-slate-700", highlight: "bg-amber-500" }
+                },
+                emerald: {
+                    light: { primary: "text-emerald-900", bg: "bg-emerald-50", border: "border-emerald-200", accent: "text-emerald-800", lightBg: "bg-white", gradient: "from-emerald-800 to-green-900", iconBg: "bg-emerald-50", highlight: "bg-emerald-600" },
+                    dark: { primary: "text-emerald-100", bg: "bg-slate-900", border: "border-emerald-900", accent: "text-emerald-400", lightBg: "bg-slate-800", gradient: "from-emerald-900 to-green-900", iconBg: "bg-slate-700", highlight: "bg-emerald-500" }
+                },
+                purple: {
+                    light: { primary: "text-purple-900", bg: "bg-purple-50", border: "border-purple-200", accent: "text-purple-900", lightBg: "bg-white", gradient: "from-purple-900 to-indigo-900", iconBg: "bg-purple-50", highlight: "bg-purple-600" },
+                    dark: { primary: "text-purple-100", bg: "bg-slate-900", border: "border-purple-900", accent: "text-purple-300", lightBg: "bg-slate-800", gradient: "from-purple-900 to-indigo-900", iconBg: "bg-slate-700", highlight: "bg-purple-500" }
+                },
+                red: {
+                    light: { primary: "text-red-900", bg: "bg-red-50", border: "border-red-200", accent: "text-red-900", lightBg: "bg-white", gradient: "from-red-800 to-red-950", iconBg: "bg-red-50", highlight: "bg-red-600" },
+                    dark: { primary: "text-red-100", bg: "bg-slate-900", border: "border-red-900", accent: "text-red-300", lightBg: "bg-slate-800", gradient: "from-red-900 to-red-950", iconBg: "bg-slate-700", highlight: "bg-red-500" }
+                }
+            };
+
+            return isDarkMode ? colors[colorKey].dark : colors[colorKey].light;
+        };
+
+        // --- MCQ Data ---
+        // Helper to structure questions
+        const q = (question, options, correctAnswer) => ({ question, options, correctAnswer });
+
+        const week7Quiz = [
+          q("A “critical period” claim is primarily about:", ["Teaching style changes", "Biological timing constraints", "Learner personality traits", "Classroom size"], "B"),
+          q("A “sensitive period” claim typically implies age effects are:", ["All-or-nothing", "Gradual and variable", "Only social, not biological", "Impossible to measure"], "B"),
+          q("“Ultimate attainment” refers to:", ["First test score", "Final long-term end state", "Daily speaking speed", "Teacher feedback style"], "B"),
+          q("Accent research is most often used to support age effects in:", ["Pragmatics", "Phonology", "Vocabulary breadth", "Discourse coherence"], "B"),
+          q("“Exceptional late learners” challenge the idea that:", ["Input matters", "Native-like outcomes are impossible after a cutoff", "Motivation influences learning", "Instruction can help adults"], "B"),
+          q("A major methodological critique in age research is that age is confounded with:", ["Weather and season", "Exposure quality and quantity", "Alphabet knowledge only", "Handwriting style"], "B"),
+          q("Brain plasticity is best described as the brain’s ability to:", ["Store only vocabulary", "Change with experience", "Avoid errors completely", "Prefer L1 over L2"], "B"),
+          q("Hemispheric specialization/lateralization refers to:", ["Textbook sequencing", "Brain organization of functions", "Groupwork roles", "Motivation cycles"], "B"),
+          q("Myelination is typically linked to:", ["Processing efficiency changes", "Social identity formation", "Code-switching frequency", "Reading genre choice"], "A"),
+          q("Puberty is often discussed in age effects because it may involve:", ["Only classroom boredom", "Hormonal and neurological shifts", "Increased dictionary use", "Reduced literacy transfer"], "B"),
+          q("Phonological development focuses on:", ["Collocations", "Pronunciation and accent", "Essay structure", "Turn-taking norms only"], "B"),
+          q("Morphosyntactic development focuses on:", ["Grammar and sentence structure", "Speech rate", "Humor strategies", "Topic shifts"], "A"),
+          q("Lexical development focuses on:", ["Social distance", "Vocabulary acquisition patterns", "Accent perception only", "Myelination speed"], "B"),
+          q("Pragmatic development focuses on:", ["Word frequency lists", "Appropriate language use in context", "Brain lateralization", "Puberty timing"], "B"),
+          q("A strict critical period predicts a:", ["Smooth continuous decline only", "Sharp boundary-like change", "Random change unrelated to age", "Change only in writing"], "B"),
+          q("A sensitive period view predicts:", ["No role for instruction", "Component-specific timelines", "Identical outcomes for all ages", "Only pronunciation is learnable"], "B"),
+          q("“Less is More” is associated with the idea that children may learn better because they have:", ["Larger working memory", "Limited processing capacity that aids pattern learning", "More explicit rule knowledge", "More test strategies"], "B"),
+          q("A common educational implication is that early-start programs:", ["Always guarantee native-like outcomes", "Can help, but quality/intensity matter", "Harm all learners", "Replace the need for input"], "B"),
+          q("Adult instruction is often optimized by emphasizing:", ["Only passive listening", "Structured practice and efficient focus", "Eliminating feedback", "Avoiding metalinguistic discussion"], "B"),
+          q("Heritage language development is treated as special because it involves:", ["No home exposure", "Complex home/community exposure patterns", "Only classroom learning", "Only pronunciation goals"], "B"),
+          q("Study abroad timing matters because it can influence:", ["Whether input is sustained and meaningful", "Whether grammar exists", "Whether motivation is possible", "Whether L1 disappears instantly"], "A"),
+          q("“Critical Period Hypothesis” is most associated with:", ["Jim Cummins", "Eric Lenneberg", "Merrill Swain", "Ofelia García"], "B"),
+          q("A scholar strongly tied to debates around CPH evidence is:", ["David Birdsong", "Bernard Weiner", "Howard Giles", "Ruth Hill Useem"], "A"),
+          q("An early influential empirical study on age and acquisition is associated with:", ["Snow & Hoefnagel-Höhle", "Krashen & Terrell", "García & Wei", "Benet-Martínez & Haritatos"], "A"),
+          q("A classroom-focused scholar commonly linked to age factors in instruction is:", ["Patsy Lightbown", "Aneta Pavlenko", "Richard Schmidt", "Michael Long"], "A"),
+          q("Age effects are most consistently strong in:", ["Pronunciation outcomes", "All vocabulary outcomes", "All pragmatic outcomes", "All writing outcomes"], "A"),
+          q("A “ceiling effect” claim in late learning is closest to:", ["Ultimate attainment limits", "Identity investment", "Translanguaging", "Cultural sensitivity"], "A"),
+          q("If a learner starts late but reaches near-native performance, this mainly supports:", ["Strict cutoff certainty", "Variability and non-determinism", "No role of input", "No role of motivation"], "B"),
+          q("A confound that weakens pure biological interpretations is:", ["Different measurement definitions of “native-like”", "Ink color", "Seat position", "Font size"], "A"),
+          q("If age predicts accent more than grammar, this supports:", ["Component-specific age effects", "No age effects at all", "Only social explanations", "Only literacy explanations"], "A"),
+          q("“Hemispheric specialization” is most directly a:", ["Social factor", "Neurobiological factor", "Instructional technique", "Identity variable"], "B"),
+          q("“Myelination” is most directly related to:", ["Cultural symbolism", "Neural signal efficiency", "Code-switching frequency", "Group membership"], "B"),
+          q("A late learner plateauing despite continued exposure is most consistent with:", ["Fossilization", "CALP", "BICS", "Translanguaging"], "A"),
+          q("A “strict critical period” is best paraphrased as:", ["Age never matters", "After a window, native-like outcomes become much less likely", "Only adults can learn", "Only children can read"], "B"),
+          q("A “sensitive period” is best paraphrased as:", ["A window with gradual decline and variability", "A window with zero variation", "A social rule only", "A literacy-only claim"], "A"),
+          q("If an item asks which domain is “social language use,” the correct domain is:", ["Phonological", "Morphosyntactic", "Lexical", "Pragmatic"], "D"),
+          q("If an item asks which domain is “sentence structure,” the correct domain is:", ["Pragmatic", "Lexical", "Morphosyntactic", "Phonological"], "C"),
+          q("If an item asks which domain is “accent,” the correct domain is:", ["Lexical", "Phonological", "Pragmatic", "Morphosyntactic"], "B"),
+          q("A key lesson from age research for teaching is:", ["Early start alone is enough", "Learning conditions differ by age, so pedagogy should adapt", "Adults cannot learn", "Children do not need input"], "B"),
+          q("If “ultimate attainment” is the focus, the test likely targets:", ["End-state proficiency comparisons", "Daily attendance", "Device type", "Homework format"], "A"),
+          q("If “accent research” is the focus, the test likely targets:", ["Vocabulary size", "Pronunciation nativeness trends", "Writing cohesion", "Identity grief"], "B"),
+          q("A decline in plasticity with age is most often used to explain:", ["Reduced adaptation for some domains", "Increased bilingual privilege", "More code-switching", "Higher CALP automatically"], "A"),
+          q("A question contrasting “critical vs sensitive” is mainly testing:", ["Whether age effects are rigid or gradual", "Whether dictionaries help", "Whether groupwork is fun", "Whether stress exists"], "A"),
+          q("If “methodological critiques” appear, the best answer usually points to:", ["Confounds and measurement problems", "Accent is irrelevant", "Grammar cannot be learned", "Identity is fixed"], "A"),
+          q("The most defensible generalization is that age effects are:", ["Identical in all areas", "Often stronger in pronunciation than in some other areas", "Only present in vocabulary", "Only present in pragmatics"], "B"),
+          q("A learner with strong grammar but non-native accent is most consistent with:", ["Equal age sensitivity across domains", "Domain-specific age effects", "No role for input", "No role for interaction"], "B"),
+          q("A late learner’s advantage is often strongest in:", ["Implicit phonological tuning", "Explicit rule learning and metalinguistic strategies", "Automatic accent acquisition", "Puberty-linked plasticity"], "B"),
+          q("The “biological timeline” idea is most central to:", ["Accommodation theory", "CPH", "Translanguaging", "Identity investment"], "B"),
+          q("“Ceiling effects” language is most aligned with:", ["Ultimate attainment theory", "Social identity theory", "Output hypothesis", "Big Five theory"], "A"),
+          q("If a program starts early but is low intensity, the best conclusion is:", ["Early start guarantees success anyway", "Outcomes may be limited despite early start", "Adults will outperform automatically", "Input is unnecessary"], "B"),
+          q("If a test item mentions “puberty,” the safest link is:", ["Hormonal influences on learning conditions", "Collocations", "Code-switching", "CALP"], "A"),
+          q("If a test item mentions “lateralization,” the safest link is:", ["Brain specialization patterns", "Vocabulary notebooks", "Peer pressure only", "Essay planning"], "A"),
+          q("If a test item asks which area is least about “sounds,” choose:", ["Phonology", "Pronunciation", "Accent", "Morphosyntax"], "D"),
+          q("The most exam-safe contrast is:", ["Critical period = strict boundary; sensitive period = softer window", "Critical period = motivation; sensitive period = identity", "Critical period = reading; sensitive period = writing", "Critical period = anxiety; sensitive period = confidence"], "A"),
+          q("The best single phrase for what many age items test is:", ["“Age as biology-linked constraint and advantage”", "“Age as handwriting style”", "“Age as textbook preference”", "“Age as classroom seat location”"], "A")
+        ];
+
+        const week8Quiz = [
+          q("Extroversion most directly increases:", ["Social interaction opportunities", "Native-like accent guarantee", "Automatic grammar mastery", "Myelination rate"], "A"),
+          q("A key limitation of extroversion is that it does not guarantee:", ["More talk", "More interaction", "Higher grammatical accuracy", "Larger networks"], "C"),
+          q("Risk-taking propensity is most relevant to:", ["Willingness to speak despite uncertainty", "Puberty timing", "Lateralization speed", "Literacy transfer only"], "A"),
+          q("Trait anxiety is best defined as:", ["Temporary exam stress only", "Stable anxiety tendency", "Anxiety caused only by teachers", "Anxiety cured by vocabulary lists"], "B"),
+          q("State anxiety is best defined as:", ["A stable personality trait", "Temporary situation-triggered anxiety", "A grammar rule", "A pronunciation habit"], "B"),
+          q("Situation-specific anxiety is most tied to:", ["Recurring contexts like language classrooms", "Brain plasticity", "Word frequency", "Cultural symbolism"], "A"),
+          q("Fear of negative evaluation is a common source of:", ["Language anxiety", "CALP", "Translanguaging", "Fossilization"], "A"),
+          q("Test anxiety is best categorized as:", ["A neurobiological factor", "An anxiety source in performance contexts", "A vocabulary strategy", "A phonological constraint"], "B"),
+          q("Communication apprehension is most related to:", ["Worry about speaking/communicating", "Myelination", "Heritage maintenance", "Academic writing"], "A"),
+          q("Anxiety can harm performance mainly by:", ["Improving retrieval", "Interfering with working memory and retrieval", "Increasing automaticity", "Eliminating hesitation"], "B"),
+          q("Rapid heartbeat and “blocked thoughts” are typically treated as:", ["Frequency effects", "Physiological anxiety symptoms", "Output functions", "Identity investment outcomes"], "B"),
+          q("“Debilitative anxiety” most closely means anxiety that:", ["Helps performance", "Harms performance", "Causes vocabulary growth", "Guarantees accuracy"], "B"),
+          q("“Facilitative anxiety” most closely means anxiety that:", ["Always blocks speech", "Can sometimes energize effort", "Removes all errors", "Replaces input"], "B"),
+          q("Global confidence refers to confidence that is:", ["Task-specific only", "General across contexts", "Limited to pronunciation", "Only in writing"], "B"),
+          q("Specific confidence refers to confidence that is:", ["General personality style", "Linked to a particular skill/task", "Identical to lateralization", "Unrelated to learning"], "B"),
+          q("Self-efficacy is best defined as:", ["General happiness", "Belief in ability to perform a specific task", "L1 transfer", "Code-switching skill"], "B"),
+          q("A compact definition of self-confidence in SLA is:", ["High anxiety + low ability beliefs", "Low anxiety + belief in ability to communicate", "High accent + low grammar", "High grammar + low vocabulary"], "B"),
+          q("The statement “weak performance may reflect low confidence” implies:", ["Performance always equals competence", "Performance can mask competence", "Only children can learn", "Only adults can read"], "B"),
+          q("A classroom strategy that reduces speaking pressure is:", ["Whole-class speaking first", "Pair/group speaking before whole-class", "Immediate public correction", "Removing preparation time"], "B"),
+          q("A meaning-first strategy typically suggests:", ["Correct every grammar error immediately", "Prioritize meaning, delay heavy correction", "Ban communication until perfect", "Only teach rules, no use"], "B"),
+          q("Allowing preparation time mainly reduces:", ["Authenticity", "On-the-spot performance anxiety", "Frequency effects", "Salience"], "B"),
+          q("Attribution theory focuses on:", ["How learners explain success/failure", "How brains lateralize", "How CALP develops", "How input is negotiated"], "A"),
+          q("Attributing success to effort most often leads to:", ["Lower motivation", "Higher motivation and persistence", "Language loss grief", "Reduced responsibility"], "B"),
+          q("Attributing failure to lack of ability often leads to:", ["Increased hopefulness", "Reduced motivation and helplessness risk", "Better pronunciation", "More negotiation of meaning"], "B"),
+          q("Attributing failure to luck/difficulty can lead to:", ["More responsibility-taking", "Avoiding responsibility and less improvement", "Higher self-efficacy", "Better phonology"], "B"),
+          q("Cultural sensitivity in L2 use is best described as:", ["Ignoring cultural norms", "Understanding/respecting cultural norms in communication", "Avoiding interaction", "Replacing input with rules"], "B"),
+          q("Increased cultural awareness can reduce:", ["Salience", "Fear/anxiety in communication", "Vocabulary growth", "Collocations"], "B"),
+          q("“Openness to other cultures” is most linked to:", ["Faster cultural adaptation for some learners", "Myelination speed", "Accent inevitability", "CALP impossibility"], "A"),
+          q("A key effect of extroversion is stronger:", ["Opportunities for interaction", "Guaranteed native-like grammar", "Guaranteed native-like pronunciation", "Guaranteed academic writing"], "A"),
+          q("A main cost of high anxiety is:", ["More fluent retrieval", "Reduced retrieval/fluency under pressure", "Better pronunciation", "Higher WTC automatically"], "B"),
+          q("The Foreign Language Classroom Anxiety Scale is associated with:", ["Horwitz", "Cummins", "Lenneberg", "Block"], "A"),
+          q("A major language anxiety researcher often cited is:", ["Peter MacIntyre", "Stephen Krashen", "Michael Long", "Jim Cummins"], "A"),
+          q("“Willingness to Communicate (WTC)” refers to:", ["Ability to read fast", "Readiness to initiate L2 communication", "Puberty changes", "Collocation knowledge"], "B"),
+          q("In an affective “layered” view, higher confidence typically leads to:", ["Less participation", "More WTC and more use", "Guaranteed accent loss", "Reduced input need"], "B"),
+          q("A cycle “success → confidence → participation” is most consistent with:", ["Affective feedback loops in L2 use", "Only critical period effects", "Only lexical frequency", "Only translanguaging"], "A"),
+          q("Which is NOT an anxiety source listed in classic classroom models?", ["Fear of negative evaluation", "Test anxiety", "Communication apprehension", "Word salience"], "D"),
+          q("“Confidence building pedagogical approaches” mainly aim to increase:", ["Anxiety levels", "Participation and risk-taking", "Hormonal effects", "Lateralization"], "B"),
+          q("Personality inventories in learning contexts are typically used to:", ["Diagnose brain damage", "Reflect on traits and learning strategies", "Replace instruction", "Eliminate exposure"], "B"),
+          q("A learner who knows the material but goes silent during speaking is best explained by:", ["Low vocabulary frequency", "Performance anxiety", "High myelination", "High salience"], "B"),
+          q("A learner who speaks a lot but makes many grammar errors best illustrates:", ["Interaction ≠ accuracy guarantee", "Input is unnecessary", "CALP develops instantly", "Heritage maintenance is automatic"], "A"),
+          q("“Affective factors influence success more than cognitive ability” mainly highlights:", ["Emotions and confidence can shape outcomes", "Vocabulary is irrelevant", "Grammar cannot be taught", "Identity is fixed"], "A"),
+          q("Which variable best fits “practice opportunity creation”?", ["Extroversion-linked networking", "Puberty hormones", "Myelination", "Sensitive period"], "A"),
+          q("If a test asks “stable vs temporary anxiety,” the correct pair is:", ["Trait vs state", "BICS vs CALP", "Input vs output", "Convergence vs divergence"], "A"),
+          q("If a test asks “confidence about a specific task,” the best label is:", ["Self-efficacy", "Lateralization", "Fossilization", "Translanguaging"], "A"),
+          q("If a test asks “explaining results affects future motivation,” the best label is:", ["Attribution theory", "Input hypothesis", "Social identity theory", "CPH"], "A"),
+          q("Which option is one of the Big Five personality traits?", ["Extroversion", "Fossilization", "CALP", "Noticing"], "A"),
+          q("The Big Five model is best described as:", ["Five broad dimensions of personality", "Five stages of grammar acquisition", "Five types of bilingualism", "Five kinds of input modification"], "A"),
+          q("Which scholar is commonly associated with discussing personality factors in second language acquisition?", ["H. Douglas Brown", "Jim Cummins", "Michael Long", "Eric Lenneberg"], "A"),
+          q("Which scholar is associated with individual variation in language learning?", ["Diane Larsen-Freeman", "Elissa Newport", "Catherine Snow", "Elaine Horwitz"], "A"),
+          q("In communication, “risk-taking propensity” most directly means:", ["Willingness to attempt speaking despite possible errors", "Avoiding interaction to protect accuracy", "Memorizing rules before any speaking", "Preferring reading to listening"], "A"),
+          q("Which option best matches “individual differences” as used in SLA research?", ["Learner variables (e.g., anxiety, extroversion) affecting performance and learning", "Only differences between first and second languages", "Only differences between classrooms and study abroad", "Only differences in vocabulary size"], "A")
+        ];
+
+        const week9Quiz = [
+          q("“Comprehensible input” is most directly linked to:", ["Krashen", "Long", "Swain", "Schmidt"], "A"),
+          q("The formula “i+1” means input is:", ["Far beyond the learner", "Exactly equal to the learner’s level", "Slightly beyond the learner’s current level", "Below the learner’s level"], "C"),
+          q("The main mechanism in the Input Hypothesis is:", ["Negotiation", "Comprehensibility", "Forced output", "Identity investment"], "B"),
+          q("The Interaction Hypothesis emphasizes that input becomes more useful through:", ["Silence", "Negotiation of meaning", "Puberty changes", "Myelination only"], "B"),
+          q("“Negotiated input” is input that is:", ["Memorized from lists", "Modified during interaction to aid understanding", "Always simplified texts", "Always academic writing"], "B"),
+          q("A classic negotiation move is:", ["Clarification request", "Puberty onset", "Lateralization", "Heritage maintenance"], "A"),
+          q("The Output Hypothesis argues output promotes learning via:", ["Reduced attention", "Pushed output and noticing gaps", "Only listening", "Only reading"], "B"),
+          q("“Pushed output” means learners are pushed to:", ["Avoid speaking", "Express precise meaning beyond comfort", "Use only L1", "Ignore feedback"], "B"),
+          q("The “noticing function” of output means producing language helps learners:", ["Forget errors", "Notice gaps in their knowledge", "Stop attending to form", "Eliminate comprehension needs"], "B"),
+          q("The Noticing Hypothesis claims learning is strongly tied to:", ["Attention and awareness", "Puberty hormones", "Social identity only", "Network size"], "A"),
+          q("In input-based learning, salience refers to:", ["How often a word appears", "How much a feature stands out to attention", "How old the learner is", "How confident the learner feels"], "B"),
+          q("Frequency effects predict that high-frequency items are learned:", ["Later and weaker", "Earlier and stronger", "Only through writing", "Only after puberty"], "B"),
+          q("Authenticity contrasts:", ["Grammar vs vocabulary", "Genuine materials vs heavily simplified ones", "Input vs output", "CALP vs BICS"], "B"),
+          q("Usage-based theory emphasizes learning from:", ["Pure rule explanation only", "Repeated exposure to language in use", "Puberty-related myelination", "Identity loss grief"], "B"),
+          q("Lexical development “from context” often includes building:", ["Semantic networks", "Hemispheric networks", "Hormonal networks", "Identity networks"], "A"),
+          q("Collocations are:", ["Brain regions", "Words that commonly co-occur", "Types of anxiety", "Types of bilingualism"], "B"),
+          q("Grammatical development in input-based accounts often depends on:", ["Form–meaning connections", "Only pronunciation drills", "Only social identity goals", "Only myelination"], "A"),
+          q("“Developmental sequences” in grammar imply learners often acquire grammar:", ["Randomly with no order", "In patterned stages", "Only by memorization", "Only by translation"], "B"),
+          q("Literacy development through input typically includes:", ["Reading comprehension growth", "Puberty timing", "Network building", "Divergence strategies"], "A"),
+          q("Cross-linguistic transfer in literacy means:", ["L2 blocks L1 reading", "Skills in one language can support the other", "Only accent transfers", "Only grammar transfers"], "B"),
+          q("BICS refers to:", ["Academic language proficiency", "Everyday conversational skills", "Brain lateralization speed", "Heritage attrition grief"], "B"),
+          q("CALP refers to:", ["Everyday chatting", "Academic language for study and complex texts", "Accent nativeness", "Anxiety reduction"], "B"),
+          q("A common pattern is that BICS develops:", ["Slower than CALP", "Faster than CALP for many learners", "Only after puberty", "Only through output"], "B"),
+          q("Academic writing skill development is most aligned with:", ["CALP growth demands", "Accent acquisition", "Cultural sensitivity only", "Trait anxiety only"], "A"),
+          q("Content-based language learning emphasizes:", ["Learning language through subject content", "Avoiding reading", "Avoiding academic input", "Eliminating literacy"], "A"),
+          q("Cross-linguistic literacy transfer specifically focuses on transfer of:", ["Pronunciation routines", "Reading/writing strategies and skills", "Puberty hormones", "Accommodation strategies"], "B"),
+          q("The Natural Approach is most associated with:", ["Meaning-focused comprehensible input", "Forced early production", "Only grammar translation", "Only pronunciation drills"], "A"),
+          q("The Interaction Hypothesis differs from the Input Hypothesis by stressing:", ["No role for input", "Input modification through negotiation", "Only vocabulary memorization", "Only identity investment"], "B"),
+          q("The Output Hypothesis differs from purely input views by stressing:", ["Output can drive learning, not just reflect it", "Output is irrelevant", "Output replaces input entirely", "Output prevents noticing"], "A"),
+          q("If a question asks “attention is necessary for acquisition,” the best match is:", ["Noticing Hypothesis", "CPH", "Big Five Theory", "Fossilization Theory"], "A"),
+          q("“Comprehensibility” is best paraphrased as:", ["How stylish the text is", "How understandable the input is to the learner", "How early puberty occurs", "How confident the learner is"], "B"),
+          q("“Negotiation of meaning” typically includes:", ["Asking for clarification and confirming understanding", "L1 elimination", "Puberty timing", "Vocabulary lists only"], "A"),
+          q("A classroom activity best aligned with negotiated input is:", ["Silent reading with no discussion", "Pair tasks requiring clarification and confirmation", "Copying definitions", "Only phonics drills"], "B"),
+          q("A classroom activity best aligned with pushed output is:", ["Multiple-choice recognition only", "Task requiring precise explanation or argument", "Watching with subtitles only", "Listening without response"], "B"),
+          q("A key reason authenticity matters in usage-based learning is that it affects:", ["The patterns learners are exposed to", "Brain lateralization", "Trait anxiety", "Puberty hormones"], "A"),
+          q("Frequency effects most directly predict:", ["Rare items learned first", "Frequent items learned earlier", "Grammar learned without input", "Identity investment disappears"], "B"),
+          q("Salience is most relevant when learners:", ["Notice specific features in input", "Choose study abroad timing", "Build social networks", "Manage grief stages"], "A"),
+          q("A semantic network refers to:", ["Brain wiring only", "Meaning relations among words", "Group membership categories", "Anxiety sources"], "B"),
+          q("Collocation knowledge is most relevant to:", ["Natural-sounding vocabulary use", "Puberty effects", "Accommodation divergence", "Myelination measurement"], "A"),
+          q("Form–meaning mapping is most relevant to:", ["Grammar learning through use", "Trait anxiety", "Elite bilingual identity", "CPH critiques"], "A"),
+          q("A developmental sequence claim predicts that teaching order:", ["Always equals acquisition order", "May not fully control acquisition order", "Eliminates age effects", "Eliminates identity effects"], "B"),
+          q("If a learner understands messages but never notices tense endings, the missing factor is:", ["Salience/noticing", "Puberty hormones", "Heritage maintenance", "Divergence"], "A"),
+          q("A “noticing gap” is most likely triggered when learners:", ["Avoid production", "Attempt production and fail to express accurately", "Sleep", "Ignore feedback"], "B"),
+          q("A strong link between literacy and CALP is that CALP often relies on:", ["Sustained academic reading and writing", "Accent nativeness", "Trait anxiety only", "Extroversion only"], "A"),
+          q("Cross-linguistic transfer is most plausible when learners have:", ["No literacy in any language", "Established skills in one language that can support the other", "No exposure", "Only pronunciation drills"], "B"),
+          q("Which pairing is correct?", ["Long → i+1", "Krashen → negotiated input", "Swain → pushed output", "Cummins → anxiety scale"], "C"),
+          q("Which pairing is correct?", ["Schmidt → noticing", "Norton → i+1", "Lenneberg → CALP", "Giles → CPH"], "A"),
+          q("Which pairing is correct?", ["Cummins → CALP/BICS", "MacIntyre → i+1", "Birdsong → Big Five", "Horwitz → fossilization"], "A"),
+          q("Which “input characteristic” is about how often items appear?", ["Frequency", "Salience", "Authenticity", "Comprehensibility"], "A"),
+          q("Which “input characteristic” is about real-world language?", ["Frequency", "Salience", "Authenticity", "Comprehensibility"], "C")
+        ];
+
+        const week10Quiz = [
+          q("Social identity theory explains identity partly through:", ["Group membership", "Myelination", "i+1", "Fossilization"], "A"),
+          q("A key logic is that language choice can function as:", ["A “badge” of belonging", "A hormone", "A phoneme", "A myelin sheath"], "A"),
+          q("“Multiple identities” in bilinguals means identities are:", ["Fixed and unchanging", "Dynamic across contexts", "Only inherited", "Only classroom-based"], "B"),
+          q("Identity investment focuses on why learners commit when language supports:", ["Desired social futures and access", "Myelination changes", "Accent inevitability", "Only vocabulary tests"], "A"),
+          q("Investment differs from “motivation” by emphasizing:", ["Power, access, and social positioning", "Puberty timing", "Only brain plasticity", "Only word frequency"], "A"),
+          q("Heritage speaker identity negotiation often involves tension between:", ["Home/community ties and dominant-language pressures", "Myelination and lateralization", "BICS and accent", "Output and puberty"], "A"),
+          q("Immigrant identity concerns are strongly tied to:", ["Belonging and legitimacy in new contexts", "Only phonology", "Only grammar", "Only collocations"], "A"),
+          q("“Elite bilinguals” are typically associated with:", ["Privilege and social capital", "Language loss grief", "Puberty constraints", "Fossilization certainty"], "A"),
+          q("Language loss grief refers to:", ["Joy at learning", "Emotional effects of attrition", "Negotiated input", "Frequency effects"], "B"),
+          q("Code-switching is often treated as a resource for:", ["Identity marking and relationship management", "Myelination measurement", "Puberty onset prediction", "Eliminating pragmatics"], "A"),
+          q("A code-switching function “solidarity” most closely signals:", ["Closeness and in-group alignment", "Myelination", "Academic writing", "Accent acquisition"], "A"),
+          q("Accommodation theory explains language choice through:", ["Convergence and divergence strategies", "i+1 sequencing", "Fossilization stages", "Critical period boundaries"], "A"),
+          q("Convergence means adjusting language to:", ["Increase social approval and reduce distance", "Emphasize difference", "Avoid interaction", "Stop communicating"], "A"),
+          q("Divergence means adjusting language to:", ["Emphasize distinctiveness and group membership", "Reduce difference", "Increase similarity only", "Remove identity signaling"], "A"),
+          q("Translanguaging emphasizes:", ["Fluid use of a full linguistic repertoire", "Strict separation of languages", "Only switching at sentence boundaries", "Only translating word-for-word"], "A"),
+          q("Code-switching is often framed as:", ["Alternation between languages", "Full integrated repertoire use", "Myelination increase", "Puberty decrease"], "A"),
+          q("Translanguaging is often framed as:", ["Integrated repertoire use", "Only classroom drills", "Only written language", "Only accent reduction"], "A"),
+          q("Language as a cultural symbol means language represents:", ["Membership, heritage, and values", "Only processing speed", "Only grammar rules", "Only test scores"], "A"),
+          q("Bicultural identity management refers to:", ["Managing two cultural affiliations across contexts", "Myelination differences", "Only lexical transfer", "Only pronunciation outcomes"], "A"),
+          q("“Third culture kids” are typically linked to:", ["Global mobility and hybrid identity formation", "Puberty onset", "Accent certainty", "i+1"], "A"),
+          q("Language ideology effects on self-perception refers to:", ["Beliefs about “proper” language shaping legitimacy and confidence", "Word frequency patterns", "Myelination rates", "Grammar-only learning"], "A"),
+          q("A monolingual ideology typically promotes:", ["“One nation, one language” beliefs", "Pushed output", "Sensitive periods", "Semantic networks"], "A"),
+          q("Standard language ideology typically promotes:", ["“Correct vs incorrect” hierarchies", "Negotiated input", "Critical periods", "Fossilization reduction"], "A"),
+          q("A native-speaker ideology typically implies:", ["Native speakers are the ideal benchmark", "Accent never matters", "CALP develops instantly", "Identity is irrelevant"], "A"),
+          q("A likely identity effect of harsh language ideologies is:", ["Linguistic insecurity", "Increased myelination", "Better collocations automatically", "Reduced semantic networks"], "A"),
+          q("A “dynamic identity” claim predicts that a bilingual may:", ["Shift roles across settings", "Use only one language always", "Avoid all accommodation", "Never code-switch"], "A"),
+          q("If an item links identity to “power relations,” the best match is:", ["Investment theory", "CPH", "Output hypothesis", "Big Five"], "A"),
+          q("Norton is most associated with:", ["Identity and investment", "CALP/BICS", "i+1", "Lateralization"], "A"),
+          q("Block is most associated with:", ["Second language identities shaped by social context", "Noticing hypothesis", "Input hypothesis", "Fossilization theory"], "A"),
+          q("Pavlenko is most associated with:", ["Multilingual identities and emotions", "Critical period", "i+1", "Big Five"], "A"),
+          q("Blackledge is most associated with:", ["Negotiation of identities in multilingual contexts", "Myelination", "CALP/BICS", "Output noticing"], "A"),
+          q("García is most associated with:", ["Translanguaging and identity", "Critical period", "Anxiety scale", "Ultimate attainment"], "A"),
+          q("“Language choice is social positioning” best matches:", ["Accommodation theory", "Neural plasticity theory", "Ultimate attainment theory", "Fossilization theory"], "A"),
+          q("“Identity is constructed through group belonging” best matches:", ["Social identity theory", "Input hypothesis", "Noticing hypothesis", "Transfer theory"], "A"),
+          q("“Learners commit when language grants access” best matches:", ["Investment theory", "Sensitive period theory", "Usage-based theory", "Fossilization theory"], "A"),
+          q("“Fluid use of repertoire, not two sealed languages” best matches:", ["Translanguaging", "CPH", "Big Five", "Myelination"], "A"),
+          q("A code-switching use “authority” most closely signals:", ["Social hierarchy management", "Puberty timing", "Word frequency", "Accent inevitability"], "A"),
+          q("A code-switching use “humor” most closely signals:", ["Expressive/stance management", "Neural specialization", "CALP only", "Ultimate attainment"], "A"),
+          q("Heritage identity pressure can be intensified by:", ["Community expectations of “authentic” proficiency", "High-frequency input", "i+1", "Myelination"], "A"),
+          q("Elite bilingualism is more often valued because it is linked to:", ["Mobility and prestige", "Attrition grief", "Fossilization", "Communication apprehension"], "A"),
+          q("Language loss grief most directly relates to:", ["Emotional identity consequences of attrition", "Negotiated input", "Salience effects", "Sensitive periods"], "A"),
+          q("“Language as cultural symbol” implies language choice can be:", ["Political and identity-signaling", "Purely mechanical", "Unrelated to belonging", "Only about grammar"], "A"),
+          q("“Third culture” identity is often described as:", ["Not anchored in one home culture", "Always monolingual", "Only classroom-driven", "Only accent-driven"], "A"),
+          q("A key risk of strict language ideologies is:", ["Shame or insecurity about accent/errors", "Guaranteed CALP growth", "Guaranteed BICS decline", "Guaranteed negotiation skills"], "A"),
+          q("Best umbrella statement:", ["Language use can signal who someone is socially", "Identity is fixed across contexts", "Code-switching is always random", "Translanguaging equals grammar drills"], "A")
+        ];
+
+        const week11Quiz = [
+          q("Simultaneous bilingualism means:", ["Two languages from birth", "L2 starts after puberty", "L2 starts only in university", "L1 stops developing at age 3"], "A"),
+          q("Early sequential bilingualism typically means L2 begins:", ["In early childhood (often before ~7)", "Only after puberty", "Only after marriage", "Only after retirement"], "A"),
+          q("Late bilingualism typically means L2 begins:", ["After puberty", "At birth", "Before age 3", "Before age 1"], "A"),
+          q("Age of onset is best defined as:", ["When a learner takes the first test", "When sustained L2 learning begins", "When a learner buys a textbook", "When a learner travels once"], "B"),
+          q("Research cutoffs for “early” vs “late” are:", ["Always identical across studies", "Variable across studies", "Never reported", "Always exactly age 10"], "B"),
+          q("Phonological outcomes most often show:", ["Stronger age effects than many other domains", "No age effects", "Only writing effects", "Only ideology effects"], "A"),
+          q("A common late-bilingual outcome is:", ["Always native-like pronunciation", "Noticeable accent differences despite high competence", "No vocabulary growth possible", "No pragmatic growth possible"], "B"),
+          q("“Ultimate attainment variations” in morphosyntax implies:", ["All late bilinguals reach the same grammar end-state", "End-state grammar differs across individuals", "Grammar never changes", "Grammar equals accent"], "B"),
+          q("Metalinguistic awareness refers to the ability to:", ["Feel identity grief", "Think/talk about language as an object", "Increase myelination", "Switch cultures instantly"], "B"),
+          q("A typical adult learning reliance is greater:", ["Implicit learning only", "Explicit learning and metalinguistic knowledge", "Puberty-linked plasticity", "Accent automatization"], "B"),
+          q("Implicit learning is best described as learning:", ["Only through rule explanation", "Without conscious rule awareness, through exposure", "Only through translation", "Only through tests"], "B"),
+          q("Explicit learning is best described as learning:", ["Through conscious rules and instruction", "Only through immersion", "Only through accent mimicry", "Without awareness entirely"], "A"),
+          q("The Fundamental Difference Hypothesis is most linked to:", ["Qualitative differences between child and adult learning", "CALP/BICS distinction", "Negotiated input", "Translanguaging"], "A"),
+          q("Fossilization refers to:", ["Continuous improvement forever", "Stabilization of interlanguage despite exposure", "Automatic native-like accent", "Immediate CALP mastery"], "B"),
+          q("Transfer theory focuses on:", ["L1 influence on L2 learning", "Puberty hormones only", "Anxiety sources only", "Code-switching functions only"], "A"),
+          q("Positive transfer means:", ["L1 helps because structures are similar", "L1 always blocks learning", "L2 deletes L1", "Grammar is irrelevant"], "A"),
+          q("Negative transfer means:", ["Similar structures help", "L1 patterns interfere with L2 patterns", "No effect of L1 is possible", "Only vocabulary is affected"], "B"),
+          q("A common social effect of accent differences is:", ["Community acceptance patterns can vary", "Guaranteed higher status", "Removal of identity concerns", "Elimination of anxiety"], "A"),
+          q("“Assessment considerations across development types” implies assessment should:", ["Ignore communicative competence", "Consider different bilingual trajectories fairly", "Focus only on accent", "Ban all writing tasks"], "B"),
+          q("“Support needs and scaffolding requirements” implies teachers should:", ["Use identical support for all learners", "Adapt support to learner profiles and contexts", "Avoid scaffolding", "Avoid feedback"], "B"),
+          q("“Family involvement role variations” implies families may be:", ["Equally irrelevant in all cases", "More central in some trajectories than others", "Always harmful", "Only relevant for phonology"], "B"),
+          q("“Academic language proficiency development” highlights that learners need:", ["Only casual conversation", "Sustained academic input and literacy practice", "Only pronunciation drills", "Only personality inventories"], "B"),
+          q("“Heritage language maintenance factors” highlights that maintaining a heritage language depends on:", ["Only puberty timing", "Ongoing use/support and contexts", "Only myelination", "Only output tasks"], "B"),
+          q("De Houwer is most associated with:", ["Early bilingual development", "Input hypothesis", "Noticing hypothesis", "Big Five personality theory"], "A"),
+          q("Montrul is most associated with:", ["Incomplete acquisition in bilingualism/heritage speakers", "CALP/BICS", "Accommodation theory", "i+1"], "A"),
+          q("“Age of Acquisition Theory” most directly claims that:", ["Timing of learning affects ultimate attainment", "Output is unnecessary for acquisition", "Input must always be authentic", "Anxiety always improves performance"], "A"),
+          q("Which scholar is linked to age effects and implicit versus explicit learning in SLA?", ["Robert DeKeyser", "Bonny Norton", "Merrill Swain", "David Block"], "A"),
+          q("Which pairing is correct?", ["DeKeyser → implicit/explicit learning differences by age", "Krashen → CALP/BICS distinction", "Cummins → negotiated input", "Long → Foreign Language Classroom Anxiety Scale"], "A"),
+          q("Which scholar is listed as a key figure for heritage language development?", ["Carmen Silva-Corvalán", "Richard Schmidt", "Peter MacIntyre", "Catherine Snow"], "A"),
+          q("Which authors are listed for work on maturational constraints in SLA?", ["Hyltenstam & Abrahamsson", "Horwitz & Cope", "Snow & Hoefnagel-Höhle", "Krashen & Swain"], "A"),
+          q("“Maturational constraints” in SLA most directly refers to:", ["Age-related limits affecting ultimate attainment", "Social identity shifts across contexts", "Frequency effects in vocabulary learning", "Anxiety caused by test formats"], "A")
+        ];
+
+        const studyData = [
+          {
+            week: 7,
+            title: "Week 7: Age & Acquisition",
+            fullTitle: "Week 7: Individual Differences – Effect of Age on Acquisition",
+            icon: <Brain className="w-6 h-6" />,
+            colorKey: 'navy',
+            quiz: week7Quiz,
+            sections: [
+              {
+                header: "1) The central idea",
+                content: "Week 7 asks whether age places limits or advantages on second language acquisition, and how those age effects should be understood. The week is organized around Lenneberg’s Critical Period Hypothesis (CPH), the evidence for and against a strict critical period, the idea of sensitive periods as a modified version of CPH, and the explanation of age effects through neurobiological factors (brain plasticity, hemispheric specialization/lateralization, myelination, and hormonal influences during puberty). It also asks you to connect these ideas to educational implications (early programs, adult instruction, heritage language development, and study abroad timing)."
+              },
+              {
+                header: "2) Key concepts you must know",
+                content: `Lenneberg’s original CPH formulation: Lenneberg’s CPH is the idea that language learning is linked to a biological timeline. There is an age-related window when language learning is easier and more likely to reach native-like levels, and after that, native-like outcomes become less likely, especially in some parts of language.
+
+Evidence supporting and challenging CPH: Week 7 requires you to recognize two sets of evidence:
+• Evidence for CPH: ultimate attainment studies and accent research.
+• Evidence against strict CPH: exceptional late learners and methodological critiques.
+
+Sensitive periods vs. critical periods:
+• A critical period implies a stronger claim: a biologically bounded window, after which native-like outcomes become much harder or qualitatively different.
+• A sensitive period is a softer claim: age still matters, but effects are gradual, not necessarily a sharp cut-off, and can vary by language component and learning conditions.
+
+Age effects across language components: Week 7 treats language as four components and expects you to keep them separate:
+• Phonological development: pronunciation and accent; linked to native-like pronunciation and accent research.
+• Morphosyntactic development: grammar and sentence structure; “grammar learning across age groups.”
+• Lexical development: vocabulary; “vocabulary acquisition patterns.”
+• Pragmatic development: social language use; “social language use development.”`
+              },
+              {
+                header: "3) Key theories",
+                content: `Critical Period Hypothesis (CPH): Biological timeline for language learning. The core claim is that age is not just a social variable; it is tied to biology. This is why CPH is often discussed with puberty and neurological development.
+
+Sensitive Period Theory: Modified version of CPH. This keeps the main idea that age matters, but treats the “window” as less rigid. It is often used when evidence suggests variability, gradual decline, or different timelines for different language components.
+
+Neural Plasticity Theory: Brain adaptation across lifespan. This explains age effects by pointing to changes in the brain’s capacity to adapt with experience. As plasticity changes, learning conditions change.
+
+Ultimate Attainment Theory: Ceiling effects in late learning. This focuses on the end state of learning (ultimate attainment). The idea is that later starters are more likely to reach a plateau below native-like performance, especially in some areas.`
+              },
+              {
+                header: "4) Evidence for CPH",
+                content: `Your professor’s Week 7 summary highlights two main categories:
+
+A) Ultimate attainment studies: These studies compare final outcomes of learners who began at different ages. The typical use of these studies in Week 7 is to support the claim that earlier starters often achieve higher end-state performance, which is interpreted as consistent with age constraints.
+
+B) Accent research: Accent research is used as evidence for age effects in phonological development. The common takeaway is that native-like pronunciation becomes less likely as the starting age increases.
+
+You do not need to memorize every study design detail for MCQs, but you must recognize the category and what it is usually used to argue.`
+              },
+              {
+                header: "5) Evidence against strict CPH",
+                content: `Your professor’s Week 7 summary highlights two challenges:
+
+A) Exceptional late learners: Some learners begin later but still reach unusually high proficiency. These cases challenge a strict interpretation that “after a certain age, native-like outcomes are not possible.”
+
+B) Methodological critiques: These critiques argue that age is difficult to isolate because it is mixed with other variables such as:
+• amount and quality of exposure,
+• education and literacy,
+• motivation and attitudes,
+• opportunity for interaction,
+• and how proficiency is measured and what “native-like” means.
+
+For MCQs, the key point is: methodological critiques weaken the certainty that age effects are purely biological or that they prove a strict critical-period boundary.`
+              },
+              {
+                header: "6) Neurobiological factors",
+                content: `Week 7 explicitly lists the following mechanisms and expects you to connect them to age effects:
+
+Brain plasticity: Plasticity is the brain’s ability to change with experience. Week 7 treats plasticity as something that changes with age and helps explain why learning conditions differ across the lifespan.
+
+Hemispheric specialization and lateralization: These terms refer to how language functions become organized and specialized in the brain as development proceeds. Week 7 treats specialization/lateralization as part of the biological explanation linked to age-related learning differences.
+
+Myelination effects on language processing: Myelination affects processing efficiency. The Week 7 expectation is that developmental changes here can influence language processing and, indirectly, learning outcomes.
+
+Hormonal influences during puberty: Puberty is treated as a biologically meaningful period that may coincide with shifts in learning conditions. In Week 7, puberty appears as part of the neurobiological storyline behind CPH debates.`
+              },
+              {
+                header: "7) Age effects on language components",
+                content: `Phonological development: This is about accent and pronunciation. Week 7 connects it to accent research and native-like pronunciation.
+
+Morphosyntactic development: This is about grammar development across age groups. In Week 7, this is a central place where ultimate attainment research is often applied.
+
+Lexical development: This is about vocabulary acquisition patterns. In Week 7, vocabulary is treated as a separate domain and may not show the same “hard” pattern as pronunciation.
+
+Pragmatic development: This is about social language use development (using language appropriately in context). Week 7 treats pragmatics as its own component, linked to social learning and contextual exposure.`
+              },
+              {
+                header: "8) Educational implications",
+                content: `Week 7 expects you to translate the age debate into practical decisions:
+
+Early foreign language program benefits and limitations: Starting early can be beneficial, but early start alone does not guarantee strong outcomes. Programs differ in quality, continuity, and intensity, so “early” can have limitations.
+
+Adult language education optimization strategies: Adults can still learn effectively, but teaching should be adapted to adult learning conditions (for example, structured learning and efficient practice). The Week 7 point is not “adults cannot learn,” but “adult learning conditions differ.”
+
+Heritage language development considerations: Heritage learners are a special case where age interacts with home exposure, schooling, and maintenance. Week 7 signals that heritage development must be considered separately.
+
+Study abroad timing recommendations: Timing matters because age can influence what gains are easiest to achieve and how quickly they happen. Week 7 expects you to see study abroad timing as an age-related planning issue.`
+              },
+              {
+                header: "9) Key figures",
+                content: `Eric Lenneberg: original Critical Period Hypothesis formulation; biological timeline framing.
+David Birdsong: critical period research and debates; highlights both supporting and challenging evidence.
+Elissa Newport: Less is More Hypothesis (you should be able to match the hypothesis name to her).
+Catherine Snow: age and second language acquisition research; associated with empirical work on the topic.
+Patsy Lightbown: age factors in classroom learning; ties strongly to educational implications.`
+              },
+              {
+                header: "10) Key resources",
+                content: `Lenneberg, E. (1967). Biological Foundations of Language.
+Birdsong, D. (Ed.). (1999). Second Language Acquisition and the Critical Period Hypothesis.
+Snow, C. E., & Hoefnagel-Höhle, M. (1978). “The critical period for language acquisition.”
+Saville-Troike & Barto (2016), Chapter 5: “Age and the critical period.”
+
+(For the exam, the safest assumption is that you need to know the ideas and labels tied to these names and titles, not the full bibliographic details.)`
+              },
+              {
+                header: "11) MCQ-ready checklist",
+                type: "checklist",
+                items: [
+                  "Define CPH and explain what “biological timeline” means in one sentence.",
+                  "Explain sensitive period vs. critical period in one sentence each.",
+                  "Identify “evidence for CPH”: ultimate attainment studies, accent research.",
+                  "Identify “evidence against strict CPH”: exceptional late learners, methodological critiques.",
+                  "Match the four components to what they mean: phonological, morphosyntactic, lexical, pragmatic.",
+                  "Match neurobiological terms to their basic meaning: plasticity, hemispheric specialization/lateralization, myelination, puberty hormonal influences.",
+                  "Choose the correct educational implication when the question mentions: early programs, adult learning, heritage language, or study abroad timing."
+                ]
+              }
+            ]
+          },
+          {
+            week: 8,
+            title: "Week 8: Personality Factors",
+            fullTitle: "Week 8: Individual Differences – Personality Factors",
+            icon: <Users className="w-6 h-6" />,
+            colorKey: 'amber',
+            quiz: week8Quiz,
+            sections: [
+              {
+                header: "1) The central idea",
+                content: "Week 8 explains why two learners with similar knowledge can perform very differently in real time. The week focuses on how extroversion, language anxiety, and self-esteem/confidence (including self-efficacy) shape participation, risk-taking, and performance, and how cultural sensitivity/empathy and attribution theory shape adaptation, motivation, and persistence."
+              },
+              {
+                header: "2) Extroversion and language learning",
+                content: `Extroversion effects are framed as an advantage in opportunities, not necessarily in accuracy. Extroverted learners tend to engage more in conversations, initiate communication, volunteer answers, participate more in oral activities, and build wider social networks. This increases interaction and practice opportunities.
+
+Week 8 is also careful about limits: extroversion does not guarantee better grammar or writing accuracy, and extroverted learners may take communicative risks even when unsure about grammar. Silent or introverted learners are not automatically weaker; they may process internally before producing, and they may do well in controlled accuracy tasks.
+
+Key terms tied to this part include social interaction opportunities, classroom participation pattern differences, risk-taking propensity in communication contexts, and network building and practice opportunity creation.`
+              },
+              {
+                header: "3) Language anxiety and performance",
+                content: `Week 8 treats language anxiety as a specific reaction that happens when learners must use the L2 in front of others, especially when speaking, listening, or being evaluated. It can appear as sudden silence, avoiding participation, and minimal responses, often right at the moment the learner needs to speak.
+
+You must distinguish trait anxiety from state anxiety. Trait anxiety is a stable tendency, while state anxiety is temporary and situation-triggered (for example, oral exams). The slides also add situation-specific anxiety, which is tied to recurring contexts such as language classrooms or speaking with native speakers.
+
+Week 8 specifies common sources of anxiety: fear of negative evaluation, test anxiety, and communication apprehension.
+
+It connects anxiety to physiological effects on language processing by describing symptoms such as rapid heartbeat, sweating, blocked thoughts, and forgetting simple words. The core exam idea is that anxiety can interfere with retrieval and fluency even when learners know the language.
+
+A model label appears in the slides: an anxiety interference model, where anxiety interferes with working memory and retrieval, reduces fluency, increases hesitation, and limits interaction opportunities.`
+              },
+              {
+                header: "4) Self-esteem, confidence, and self-efficacy",
+                content: `Week 8 includes self-esteem and confidence and explicitly distinguishes global vs. specific confidence. Global confidence is general confidence, while specific confidence is confidence about a particular skill or task.
+
+The week also highlights self-efficacy beliefs in language tasks. Self-efficacy is confidence about doing a specific task, not a vague sense of confidence.
+
+A definition used in the slides is: self-confidence in SLA = low anxiety + belief in one’s ability to communicate. The slides connect confidence to behavior: confident learners are more willing to speak and take risks, recover better after mistakes, and participate even with imperfect language. A key exam-friendly point is that weak performance is not always weak competence; it can reflect low confidence.`
+      },
+      {
+        header: "5) Attribution theory (success/failure)",
+        content: `Week 8 includes attribution theory in language learning as a motivation mechanism: how learners explain results affects future motivation and effort.
+
+The slides give clear patterns:
+• Attributing success to effort increases motivation and strengthens the belief that improvement is possible.
+• Attributing failure to lack of ability decreases motivation and can create helplessness.
+• Attributing failure externally (luck/difficulty) can reduce responsibility and prevent improvement.`
+      },
+      {
+        header: "6) Cultural sensitivity, empathy, and adaptation",
+        content: `Week 8 includes cultural sensitivity and empathy as cross-cultural awareness factors that affect communication and adjustment. The slides frame cultural sensitivity as understanding and respecting cultural norms while using the L2, and they link cultural awareness to reduced fear/anxiety and better communication freedom.
+
+The slides also highlight cultural adaptation and personality interactions: learners differ in how quickly they adapt; some experience identity conflict, and “openness to other cultures” is mentioned as a factor affecting adaptation.`
+      },
+      {
+        header: "7) Key theories",
+        content: `Big Five Personality Theory: personality dimensions affect learning behavior; extroversion is one relevant dimension for interaction and participation.
+Language Anxiety Theory: distinguishes debilitative vs. facilitative anxiety.
+Attribution Theory: explains how success/failure explanations affect motivation and persistence.
+Self-Efficacy Theory: explains confidence in task performance (task-specific belief).`
+      },
+      {
+        header: "8) Key figures",
+        content: `Peter MacIntyre: language anxiety research.
+Elaine Horwitz: Foreign Language Classroom Anxiety Scale.
+H. Douglas Brown: personality factors in SLA.
+Diane Larsen-Freeman: individual variation in language learning.`
+      },
+      {
+        header: "9) Educational implications",
+        content: `Week 8 expects you to recognize anxiety reduction classroom strategies and confidence building pedagogical approaches, and to see that personality interacts with cultural adaptation.
+
+The slides list practical anxiety-reduction strategies such as normalizing mistakes, starting with pair/group speaking before whole-class speaking, focusing on meaning first and delaying heavy correction, giving supportive feedback, and allowing preparation time.`
+      },
+              {
+                header: "10) MCQ-ready checklist",
+                type: "checklist",
+                items: [
+                  "Link extroversion to interaction opportunities (conversation, volunteering, networks) but also recognize “interaction does not guarantee accuracy.”",
+                  "Distinguish trait vs. state anxiety, and recognize situation-specific anxiety if it appears.",
+                  "Identify anxiety sources: fear of negative evaluation, test anxiety, communication apprehension.",
+                  "Recognize that anxiety can disrupt processing/retrieval and fluency (physiological/processing effects; anxiety interference model).",
+                  "Distinguish global vs. specific confidence and define self-efficacy as task-based confidence.",
+                  "Apply attribution patterns (effort vs. ability vs. external) to predict motivation outcomes.",
+                  "Define cultural sensitivity and empathy and connect them to reduced fear and improved communication/adaptation.",
+                  "Match names to contributions: MacIntyre (anxiety), Horwitz (FLCAS), Brown (personality factors), Larsen-Freeman (individual variation)."
+                ]
+              }
+            ]
+          },
+          {
+            week: 9,
+            title: "Week 9: Role of Input",
+            fullTitle: "Week 9: Role of Input in Language Development",
+            icon: <Lightbulb className="w-6 h-6" />,
+            colorKey: 'emerald',
+            quiz: week9Quiz,
+            sections: [
+              {
+                header: "1) The central idea",
+                content: "Week 9 explains how language develops through what learners hear/read (input), how input becomes more useful when learners interact and negotiate meaning, and why learning often accelerates when learners are pushed to produce language (output) and then notice gaps in their knowledge. The week also highlights that input works best when it is comprehensible, frequent, salient, and appropriately authentic, and it connects input to lexical development, grammatical development, and academic language development (especially CALP vs. BICS)."
+              },
+              {
+                header: "2) Input Hypothesis (Krashen)",
+                content: `The Input Hypothesis argues that acquisition is driven mainly by comprehensible input, meaning language that learners can understand. The label i+1 means the input is just a little beyond the learner’s current level (“i”), so it stretches the system without overwhelming it. In this view, input that is understood is the key fuel for acquisition, and instruction should prioritize making input understandable and meaning-focused.
+
+Krashen is also linked to the Natural Approach, which aligns with this idea by emphasizing exposure to meaningful language that learners can understand rather than forcing early, perfect production.`
+              },
+              {
+                header: "3) Interaction Hypothesis (Long)",
+                content: `The Interaction Hypothesis agrees that input matters, but it argues that input becomes especially powerful when learners interact and negotiate meaning. In interaction, learners ask for clarification, confirm understanding, and adjust what they say. This produces negotiated input, meaning input that is modified through interaction to become more understandable.
+
+The core point for exam purposes is the mechanism: interaction does not just add “more input.” It changes input through negotiation so it becomes more comprehensible and more learnable.`
+              },
+              {
+                header: "4) Output Hypothesis (Swain)",
+                content: `The Output Hypothesis argues that production is not only a result of learning; it can also promote learning. The key term is pushed output, meaning learners are pushed to express precise meanings, often beyond what they can comfortably say. This pressure makes learners confront limits in their language system.
+
+A central function of output in this week is the noticing function: when learners try to produce language, they often notice what they cannot say accurately or fluently. That noticing can trigger changes in learning behavior, such as paying more attention to forms in later input.`
+              },
+              {
+                header: "5) Noticing Hypothesis (Schmidt)",
+                content: `The Noticing Hypothesis states that learning is strongly tied to attention and awareness. Learners are more likely to acquire features they actually notice. This connects directly to both input and output:
+• Input helps when learners notice features in it (not only when they understand overall meaning).
+• Output helps because it can trigger noticing of gaps, which then increases attention to relevant input later.`
+              },
+              {
+                header: "6) Usage-based Theory",
+                content: `The week includes Usage-based Theory, which argues that learning emerges from exposure to language in use. A key focus here is authentic exposure effects: learners learn patterns through repeated encounters with real language use, especially when items are frequent and meaningful in context.
+
+This is also where the week’s emphasis on frequency effects fits naturally: patterns and items that appear often tend to be learned earlier and more strongly.`
+      },
+      {
+        header: "7) Input characteristics",
+        content: `Week 9 highlights specific properties of input that influence learning:
+• Comprehensibility: Input must be understandable to be useful for acquisition (this connects directly to Krashen’s Input Hypothesis).
+• Frequency effects: High-frequency items and patterns tend to be learned earlier. Frequency pushes certain vocabulary and grammatical patterns to the front of development.
+• Salience and noticing: Even if input is present, learners may not learn from it unless key features are noticeable. Salience refers to how much a feature stands out and attracts attention.
+• Authenticity: The week distinguishes genuine (authentic) materials from heavily simplified ones. The key idea is not “authentic is always better,” but that authenticity affects what learners are exposed to and what patterns they can learn, especially in usage-based learning.`
+      },
+      {
+        header: "8) Language development through input",
+        content: `Week 9 connects input to different components of development.
+
+Lexical development through contextual learning: Vocabulary can be learned from context, especially through building semantic networks (how words relate in meaning) and learning collocations (words that commonly occur together). The key idea is that input supports vocabulary growth not only as isolated words, but as connected meaning patterns and common word pairings.
+
+Grammatical development and form-meaning connections: Grammar develops when learners connect linguistic forms to meanings and functions. The week emphasizes form-meaning connections, the role of frequency patterns, and developmental sequences, meaning learners often acquire grammatical features in patterned stages rather than in any order a teacher chooses.
+
+Literacy development: Input through reading supports reading comprehension and writing skills, and the week highlights cross-linguistic transfer (including cross-linguistic literacy transfer). This means literacy skills and strategies in one language can support literacy development in another language, though transfer can vary depending on proficiency and the specific skills involved.`
+      },
+      {
+        header: "9) Academic language development: CALP vs. BICS",
+        content: `Week 9 includes Cummins’ distinction between:
+• BICS (Basic Interpersonal Communication Skills): Everyday conversational language used in social interaction.
+• CALP (Cognitive Academic Language Proficiency): Academic language used for study, complex texts, and school tasks.
+
+The week connects this distinction to academic writing skill development, content-based language learning, and cross-linguistic literacy transfer. A common exam angle is recognizing that learners may develop BICS relatively faster than CALP, and that academic language growth depends heavily on sustained exposure to academic input and literacy practices.`
+      },
+      {
+        header: "10) Key theories",
+        content: `Input Hypothesis: comprehensible input drives acquisition (i+1).
+Interaction Hypothesis: input is modified through negotiation in interaction.
+Output Hypothesis: production promotes learning, especially through pushed output and noticing.
+Usage-based Theory: learning emerges from authentic exposure and repeated use.
+Noticing Hypothesis: attention and awareness are central to learning.`
+      },
+      {
+        header: "11) Key figures",
+        content: `Stephen Krashen: Input Hypothesis and Natural Approach.
+Michael Long: Interaction Hypothesis and negotiated input.
+Merrill Swain: Output Hypothesis, pushed output, noticing function.
+Richard Schmidt: Noticing Hypothesis (attention and awareness).
+Jim Cummins: CALP vs. BICS distinction.`
+      },
+              {
+                header: "12) MCQ-ready checklist",
+                type: "checklist",
+                items: [
+                  "Match Input Hypothesis → comprehensible input (i+1)",
+                  "Match Interaction Hypothesis → negotiated input through interaction",
+                  "Match Output Hypothesis → pushed output + noticing function",
+                  "Match Noticing Hypothesis → attention and awareness",
+                  "Match Usage-based Theory → learning from authentic exposure, frequency-based learning",
+                  "Identify the four input characteristics: comprehensibility, frequency effects, salience/noticing, authenticity.",
+                  "Match Lexical development → contextual learning, semantic networks, collocations",
+                  "Match Grammatical development → form-meaning connections, frequency patterns, developmental sequences",
+                  "Match Literacy development → reading comprehension, writing skills, cross-linguistic transfer",
+                  "Distinguish CALP from BICS and connect them to academic language and literacy."
+                ]
+              }
+            ]
+          },
+          {
+            week: 10,
+            title: "Week 10: Bilingual Identities",
+            fullTitle: "Week 10: Bilingual Identities",
+            icon: <MessageCircle className="w-6 h-6" />,
+            colorKey: 'purple',
+            quiz: week10Quiz,
+            sections: [
+              {
+                header: "1) The central idea",
+                content: "Week 10 explains bilingual identity as something people construct and manage through language use, rather than something fixed that they simply “have.” The focus is on social identity construction (how language signals group membership), multiple and dynamic identities (different aspects of the self activated in different contexts), and identity investment (why learners commit to a language when it supports a desired identity and future). The week also links identity to heritage language negotiation, code-switching and identity marking, and newer views such as translanguaging as fluid use of linguistic resources."
+              },
+              {
+                header: "2) Social Identity Theory",
+                content: `Social Identity Theory frames identity as partly derived from group membership. In bilingual contexts, language choice can function like a “badge” of belonging. People use a language, accent, or style to align with an in-group, distance from an out-group, or display membership in professional, family, regional, or peer communities.
+
+What matters for the exam is the logic: language is not only communication; it is a tool for social positioning and identity construction.`
+      },
+      {
+        header: "3) Multiple and dynamic identities in bilinguals",
+        content: `Week 10 emphasizes that bilinguals often have multiple identities that are dynamic (they shift across time and situations). A bilingual person may present one identity at home and another at work, even when discussing the same topic, because each setting activates different roles, expectations, and relationships.
+
+This idea connects directly to the exam keywords: identity is context-sensitive, and bilinguals manage different aspects of self across languages.`
+      },
+      {
+        header: "4) Identity Investment Theory (Norton)",
+        content: `Identity investment (Norton) explains why “motivation” alone does not fully predict language learning behavior. A learner invests in a language when using it supports a valuable identity and future, such as being seen as competent, educated, employable, respected, or socially connected. In this view, investment links language learning to power, access, and the learner’s relationship with a target community.
+
+Key exam distinction: investment is about the learner’s social identity goals and opportunities, not only internal desire.`
+      },
+      {
+        header: "5) Heritage language identity negotiation",
+        content: `Week 10 includes heritage language speaker identity negotiation, meaning heritage speakers often manage tension between family/community expectations and the dominant language environment. Heritage language use can represent loyalty, authenticity, and connection, while limited proficiency can create insecurity or pressure in community contexts.
+
+For MCQs, expect items that connect heritage identity to family and community connections, and to the idea that identity work is ongoing and context-based.`
+      },
+      {
+        header: "6) Bilingual identity types",
+        content: `The week lists several identity “types” or recurring profiles. Treat these as patterns that can appear in matching questions:
+
+Heritage speakers: negotiating identity between home/community language and dominant language.
+Immigrant identity: constructing belonging and legitimacy in a new cultural and linguistic context.
+Elite bilinguals: bilingualism associated with privilege, mobility, and social capital (often valued rather than stigmatized).
+Language loss grief: emotional responses to language attrition, where losing access to a language feels like losing part of the self or a community connection.`
+      },
+      {
+        header: "7) Code-switching and identity marking functions",
+        content: `Week 10 treats code-switching as a major identity resource. Code-switching can mark solidarity, intimacy, authority, professionalism, humor, distance, or authenticity. The key point is functional: bilinguals use switching strategically to manage relationships and signal who they are in that moment.
+
+You should be ready to recognize these phrases as essentially the same idea: code-switching as identity marking, identity signaling through language selection, and language choice as social positioning.`
+      },
+      {
+        header: "8) Accommodation Theory",
+        content: `Accommodation Theory explains how speakers adjust their language to manage social distance and identity. In bilingual identity contexts, accommodation helps explain why bilinguals may switch languages (or shift styles/registers) depending on who they are speaking to and what identity they want to project.
+
+Core exam logic: language choice can be used to align with others or differentiate from them, and both are identity moves.`
+      },
+      {
+        header: "9) Translanguaging Theory",
+        content: `Week 10 also includes translanguaging, which treats multilingual communication as fluid use of a full linguistic repertoire, not as strict alternation between two sealed “languages.” Translanguaging highlights identity as flexible and practice-based: speakers draw on whatever resources express meaning and belonging in that context.
+
+Exam angle: distinguish code-switching (often framed as switching between languages) from translanguaging (framed as integrated resource use).`
+      },
+      {
+        header: "10) Cultural identity connections",
+        content: `Week 10 links bilingual identity to broader cultural dimensions:
+• Language as a cultural symbol and group membership marker: language can represent heritage, values, and belonging, not only communication.
+• Bicultural identity development and management: bilinguals may actively manage two cultural affiliations across settings.
+• Third culture kids and global identity formation: global mobility can produce identities that are not anchored in one “home” culture; identity becomes hybrid and context-driven.
+• Language ideology effects on self-perception: social beliefs about what counts as “good,” “proper,” or “authentic” language can shape confidence, legitimacy, and how bilinguals see themselves.`
+      },
+      {
+        header: "11) Key theories and key figures",
+        content: `Key theories: Social Identity Theory; Identity Investment Theory; Accommodation Theory; Translanguaging Theory.
+
+Key figures and what to associate them with:
+Bonny Norton: identity and investment in language learning.
+David Block: second language identities and identity shaped by social context.
+Aneta Pavlenko: multilingual identities and emotions.
+Adrian Blackledge: negotiation of identities in multilingual contexts.
+Ofelia García: translanguaging and identity.`
+      },
+              {
+                header: "12) MCQ-ready checklist",
+                type: "checklist",
+                items: [
+                  "Match Social Identity Theory → group membership and identity construction",
+                  "Match Identity Investment Theory → identity + motivation + commitment in social context",
+                  "Match Accommodation Theory → language choice for social positioning",
+                  "Match Translanguaging Theory → fluid use of linguistic resources",
+                  "Match Code-switching → identity marking, relationship management, signaling belonging",
+                  "Match Heritage identity negotiation → family/community ties vs dominant-language pressures",
+                  "Match Third culture kids → global mobility, hybrid identity formation",
+                  "Match Language ideology → beliefs shaping legitimacy and self-perception",
+                  "Recognize bilingual identity types: heritage, immigrant, elite bilingual, language loss grief."
+                ]
+              }
+            ]
+          },
+          {
+            week: 11,
+            title: "Week 11: Early vs. Late",
+            fullTitle: "Week 11: Early vs. Late Bilingualism",
+            icon: <Globe className="w-6 h-6" />,
+            colorKey: 'red',
+            quiz: week11Quiz,
+            sections: [
+              {
+                header: "1) The central idea",
+                content: "Week 11 explains how the timing of exposure to two languages shapes typical outcomes in pronunciation, grammar, language awareness, identity, and social integration. The key variable is age of onset (when sustained L2 learning begins). Age effects are not “overall learning failure.” They are mainly domain-specific differences that emerge because age of onset changes (a) access to implicit learning, (b) the role of explicit learning and metalinguistic knowledge, and (c) the interaction between learning mechanisms and input quantity, input quality, and learning context."
+              },
+              {
+                header: "2) Types of bilingualism",
+                content: `Simultaneous bilingualism means concurrent acquisition of two languages from birth, typically within the same early developmental window.
+
+Early sequential bilingualism means the second language is introduced in early childhood, usually before formal schooling. Many descriptions place it roughly before age 7, while some research uses narrower early cutoffs (for example, around ages 3–7). The exam may test that the cutoff is not always identical across studies.
+
+Late bilingualism means the second language is acquired after puberty, after the first language system is consolidated.
+
+Age of onset is the central research variable used to predict cognitive processing differences and ultimate attainment (how close a learner’s long-term end-state is to native-like performance).`
+      },
+      {
+        header: "3) Why age matters (the mechanism story)",
+        content: `Age of onset affects access to implicit learning mechanisms (linked to DeKeyser’s discussion of age-related effects). Neurological plasticity is higher in early childhood, which supports phonological development. Adults rely more on explicit learning and metalinguistic knowledge, especially in classroom contexts. This shift explains why some linguistic domains show stronger age effects than others.
+
+A key exam point is the interaction claim: age effects depend on more than age alone. They interact with how much input learners receive, how good that input is, and whether learning happens mainly through classroom instruction or through sustained naturalistic exposure.`
+      },
+      {
+        header: "4) Phonological development (pronunciation)",
+        content: `Earlier bilinguals are more likely to reach native-like pronunciation because early childhood learning supports automatic perception–production routines. Later bilinguals can still become highly communicatively competent, but accent and pronunciation differences are more likely to remain noticeable. This is one reason late bilinguals may experience linguistic insecurity in social settings.`
+      },
+      {
+        header: "5) Morphosyntactic attainment (grammar)",
+        content: `Early bilinguals typically acquire grammatical structures through implicit, unconscious learning during childhood.
+
+Late bilinguals often show variability (optionality) in certain grammatical areas even at advanced proficiency. The slide highlights optionality in tense marking and subject–verb agreement as examples of where late bilinguals may vary. Another key point is that ultimate grammatical attainment among late bilinguals is not uniform; late bilinguals do not all end up with the same grammatical outcome.
+
+Long-term grammatical errors can reflect incomplete acquisition rather than temporary performance problems. After puberty, grammatical systems show reduced plasticity, which limits full native-like restructuring for some learners.`
+      },
+      {
+        header: "6) Metalinguistic awareness",
+        content: `Metalinguistic awareness is the ability to think about language explicitly (for example, noticing and discussing rules or patterns). Adults tend to rely more on metalinguistic knowledge because explicit learning plays a larger role in adult L2 learning, particularly in classroom contexts. The timing and role of metalinguistic awareness therefore differs across bilingual types.`
+      },
+      {
+        header: "7) Implicit vs. explicit learning",
+        content: `Implicit learning happens without conscious awareness and results from repeated exposure to meaningful input. It dominates child language acquisition and supports automatic emergence of grammatical patterns.
+
+Explicit learning involves conscious attention to rules, explanations, and formal instruction. Adult L2 learners rely more on explicit learning, especially in classroom settings.
+
+The learning mode matters for attainment: implicit learning tends to produce more automatic and fluent language use, while explicit learning can produce strong knowledge but may remain less automatic in real-time performance.`
+      },
+      {
+        header: "8) Key theories",
+        content: `Age of Acquisition Theory: timing affects ultimate attainment.
+
+Fundamental Difference Hypothesis (DeKeyser, 2000): child and adult language learning differ qualitatively, not only in speed or degree. Children rely primarily on implicit mechanisms; adults depend more on explicit instruction and conscious rule learning. This helps explain why late bilinguals rarely reach fully native-like grammatical competence across all details.
+
+Fossilization Theory: fossilization refers to the stabilization or cessation of interlanguage growth despite continued exposure. It is discussed as more frequent in adult L2 learning and is often associated with limited corrective feedback and reduced meaningful input.
+
+Transfer Theory: transfer is how the first language shapes second-language learning across ages.
+• Positive transfer: typologically similar structures help learning (all ages benefit).
+• Negative transfer: harder to overcome in late learners because the L1 becomes entrenched and late learners rely more on explicit rules.
+The slide gives exam-style examples: Spanish speakers acquiring English articles, and Portuguese-to-English phonology.`
+      },
+      {
+        header: "9) Social integration and identity factors",
+        content: `Early bilinguals typically achieve smoother social integration through language use.
+
+Later bilinguals may experience linguistic insecurity due to accent and perceived non-nativeness. Accent strongly influences how speakers are socially evaluated. Language is treated as central to the construction and negotiation of identity, and social acceptance or exclusion shapes how bilinguals choose to use their languages in different contexts.`
+      },
+      {
+        header: "10) Educational implications",
+        content: `Program design must differ by bilingual type. Late bilingual contexts often require instruction that is explicitly designed for late learners, because learning occurs mainly through classroom instruction and explicit learning, not through constant naturalistic exposure.
+
+Assessment must be sensitive to development type. Learners can show high communicative competence even if some domains remain constrained.
+
+Support needs and scaffolding requirements vary across groups. Family involvement also varies in its role, especially for early development and for heritage language maintenance.
+
+The summary also flags academic language proficiency development and heritage language maintenance as areas where timing and context matter.`
+      },
+      {
+        header: "11) Saudi context (explicitly included in the slides)",
+        content: `Most Saudi learners acquire English after childhood, typically during formal schooling. English is learned mainly through classroom instruction rather than daily communicative use, and sustained naturalistic exposure outside school is limited. Arabic remains the dominant language for identity, culture, and social interaction. These conditions require instructional programs that are explicitly designed for late bilingual learners.`
+      },
+      {
+        header: "12) Key figures",
+        content: `Annette De Houwer: early bilingual development.
+Silvina Montrul: incomplete acquisition in heritage speakers; age factor in bilingual outcomes.
+Robert DeKeyser: age effects and implicit vs. explicit learning; Fundamental Difference Hypothesis framing.
+Carmen Silva-Corvalán: heritage language development in contact settings.
+Hyltenstam & Abrahamsson: maturational constraints in SLA (age-related limits and ultimate attainment debates).`
+      },
+              {
+                header: "13) MCQ-ready checklist",
+                type: "checklist",
+                items: [
+                  "Correctly define simultaneous, early sequential, and late bilingualism.",
+                  "Identify age of onset as the key research variable and recognize that cutoffs vary across studies.",
+                  "Match “implicit learning” to child acquisition and “explicit learning + metalinguistic knowledge” to adult/late learning.",
+                  "Recognize phonology as a domain with strong age effects (native-like pronunciation differences).",
+                  "Recognize morphosyntax outcomes for late bilinguals: optionality in tense marking and subject–verb agreement; variation in ultimate attainment; long-term errors may reflect incomplete acquisition.",
+                  "Define fossilization as stabilization of interlanguage despite exposure, and connect it to adult L2 contexts and limited feedback/input.",
+                  "Distinguish positive vs. negative transfer, and explain why negative transfer can be harder to overcome in late learning.",
+                  "Connect accent to social evaluation, linguistic insecurity, and identity negotiation.",
+                  "Apply the Saudi-context logic: late bilingual learning conditions require pedagogy designed for late learners (classroom-heavy, limited naturalistic exposure)."
+                ]
+              }
+            ]
+          }
+        ];
+
+        // --- Styled Text Component ---
+        const StyledText = ({ content, theme, isDarkMode }) => {
+            const lines = content.split('\n');
+            const textColor = isDarkMode ? "text-slate-300" : "text-slate-700";
+            
+            return (
+                <div className="space-y-3">
+                    {lines.map((line, idx) => {
+                        const parts = line.split(':');
+                        const isBullet = line.trim().startsWith('•') || line.trim().startsWith('-');
+                        
+                        if (parts.length > 1 && parts[0].length < 60 && !isBullet) {
+                            return (
+                                <p key={idx} className="leading-relaxed">
+                                    <span className={`font-sans font-bold ${theme.accent} block mb-1 text-lg tracking-tight`}>{parts[0]}:</span>
+                                    <span className={textColor}>{parts.slice(1).join(':')}</span>
+                                </p>
+                            );
+                        }
+                        
+                        if (isBullet) {
+                             return (
+                                <div key={idx} className="flex gap-2 ml-2">
+                                    <span className={`text-lg leading-none mt-1 ${theme.primary}`}>•</span>
+                                    <p className={`${textColor} leading-relaxed`}>{line.replace(/^[•-]\s*/, '')}</p>
+                                </div>
+                            );
+                        }
+
+                        if (line.trim().length === 0) return <br key={idx} />;
+                        
+                        return <p key={idx} className={`${textColor} leading-relaxed`}>{line}</p>;
+                    })}
+                </div>
+            );
+        };
+
+        // --- New Quiz Component ---
+        const QuizSection = ({ quizData, theme, isDarkMode }) => {
+            const [currentQuestion, setCurrentQuestion] = useState(0);
+            const [score, setScore] = useState(0);
+            const [showScore, setShowScore] = useState(false);
+            const [selectedOption, setSelectedOption] = useState(null);
+            const [isCorrect, setIsCorrect] = useState(null);
+            const [quizStarted, setQuizStarted] = useState(false);
+
+            const handleOptionClick = (optionIndex) => {
+                if (selectedOption !== null) return; // Prevent multiple clicks
+
+                const correctLetter = quizData[currentQuestion].correctAnswer;
+                const selectedLetter = String.fromCharCode(65 + optionIndex); // 0->A, 1->B...
+                
+                setSelectedOption(optionIndex);
+                
+                if (selectedLetter === correctLetter) {
+                    setScore(score + 1);
+                    setIsCorrect(true);
+                } else {
+                    setIsCorrect(false);
+                }
+            };
+
+            const handleNext = () => {
+                const nextQuestion = currentQuestion + 1;
+                if (nextQuestion < quizData.length) {
+                    setCurrentQuestion(nextQuestion);
+                    setSelectedOption(null);
+                    setIsCorrect(null);
+                } else {
+                    setShowScore(true);
+                }
+            };
+
+            const resetQuiz = () => {
+                setCurrentQuestion(0);
+                setScore(0);
+                setShowScore(false);
+                setSelectedOption(null);
+                setIsCorrect(null);
+                setQuizStarted(false);
+            };
+
+            if (!quizStarted) {
+                 return (
+                    <div className={`mt-8 p-8 rounded-md text-center border shadow-sm ${theme.lightBg} ${theme.border}`}>
+                        <Trophy className={`w-12 h-12 mx-auto mb-4 ${theme.accent}`} />
+                        <h3 className={`text-2xl font-serif font-bold mb-2 ${isDarkMode ? 'text-slate-100' : 'text-slate-800'}`}>Test Your Knowledge</h3>
+                        <p className={`mb-6 ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>Ready to challenge yourself with {quizData.length} questions?</p>
+                        <button 
+                            onClick={() => setQuizStarted(true)}
+                            className={`px-8 py-3 rounded-md font-bold text-white shadow-md transition-transform hover:scale-105 ${theme.highlight}`}
+                        >
+                            Start Quiz
+                        </button>
+                    </div>
+                );
+            }
+
+            if (showScore) {
+                return (
+                    <div className={`mt-8 p-8 rounded-md text-center border shadow-sm ${theme.lightBg} ${theme.border}`}>
+                        <h3 className={`text-3xl font-serif font-bold mb-4 ${theme.accent}`}>Quiz Complete!</h3>
+                        <div className="text-6xl font-bold mb-2 text-slate-700">
+                             <span className={isDarkMode ? 'text-slate-200' : 'text-slate-800'}>{score}</span>
+                             <span className="text-slate-400 text-4xl">/{quizData.length}</span>
+                        </div>
+                        <p className={`mb-8 text-lg ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+                            {score === quizData.length ? "Perfect Score! 🎉" : "Great effort! Keep studying."}
+                        </p>
+                        <button 
+                            onClick={resetQuiz}
+                            className={`flex items-center gap-2 mx-auto px-6 py-2 rounded-md font-bold text-white shadow-md transition-transform hover:scale-105 ${theme.highlight}`}
+                        >
+                            <RefreshCw className="w-4 h-4" /> Retake Quiz
+                        </button>
+                    </div>
+                );
+            }
+
+            const question = quizData[currentQuestion];
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+
+            return (
+                <div className={`mt-8 p-6 rounded-md border shadow-sm ${theme.lightBg} ${theme.border}`}>
+                    {/* Header */}
+                    <div className="flex justify-between items-center mb-6">
+                        <span className={`text-sm font-bold uppercase tracking-wider ${theme.accent}`}>Question {currentQuestion + 1}/{quizData.length}</span>
+                        <span className={`text-sm font-bold ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>Score: {score}</span>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className={`w-full h-1.5 rounded-full mb-8 ${isDarkMode ? 'bg-slate-700' : 'bg-slate-200'}`}>
+                        <div 
+                            className={`h-full rounded-full transition-all duration-500 ${theme.highlight}`} 
+                            style={{ width: `${progress}%` }}
+                        ></div>
+                    </div>
+
+                    {/* Question */}
+                    <h3 className={`text-lg md:text-xl font-serif font-bold mb-6 leading-relaxed ${isDarkMode ? 'text-slate-100' : 'text-slate-800'}`}>
+                        {question.question}
+                    </h3>
+
+                    {/* Options */}
+                    <div className="space-y-3 mb-8">
+                        {question.options.map((option, index) => {
+                            const letter = String.fromCharCode(65 + index);
+                            let buttonClass = `w-full text-left p-4 rounded-md border transition-all duration-200 flex items-start gap-3 group `;
+                            
+                            // Determine styling state
+                            if (selectedOption === null) {
+                                buttonClass += isDarkMode 
+                                    ? `bg-slate-800 border-slate-700 hover:bg-slate-700 text-slate-300` 
+                                    : `bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700`;
+                            } else if (index === selectedOption) {
+                                buttonClass += isCorrect 
+                                    ? `bg-green-100 border-green-500 text-green-900` 
+                                    : `bg-red-100 border-red-500 text-red-900`;
+                            } else if (letter === question.correctAnswer && selectedOption !== null) {
+                                // Show correct answer if wrong one was picked
+                                buttonClass += `bg-green-100 border-green-500 text-green-900 opacity-70`; 
+                            } else {
+                                buttonClass += `opacity-50 cursor-not-allowed ${isDarkMode ? 'bg-slate-800 border-slate-700 text-slate-500' : 'bg-slate-50 border-slate-100 text-slate-400'}`;
+                            }
+
+                            return (
+                                <button 
+                                    key={index}
+                                    onClick={() => handleOptionClick(index)}
+                                    disabled={selectedOption !== null}
+                                    className={buttonClass}
+                                >
+                                    <span className={`font-bold min-w-[1.5rem] ${selectedOption === index && isCorrect ? 'text-green-700' : ''}`}>{letter}.</span>
+                                    <span>{option}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {/* Next Button / Feedback */}
+                    <div className="h-12 flex items-center justify-between">
+                         <div className="text-lg font-bold">
+                            {selectedOption !== null && (
+                                isCorrect 
+                                    ? <span className="text-green-600 flex items-center gap-2"><CheckCircle className="w-5 h-5"/> Correct!</span> 
+                                    : <span className="text-red-500 flex items-center gap-2"><X className="w-5 h-5"/> Incorrect</span>
+                            )}
+                         </div>
+                         {selectedOption !== null && (
+                            <button 
+                                onClick={handleNext}
+                                className={`px-6 py-2 rounded-md font-bold text-white shadow-md transition-transform hover:scale-105 ${theme.highlight}`}
+                            >
+                                {currentQuestion + 1 === quizData.length ? "See Results" : "Next Question"}
+                            </button>
+                         )}
+                    </div>
+                </div>
+            );
+        };
+
+        // --- Sub-Components (Collapsible & Checklist) remain mostly same, just ensuring styling matches ---
+        const CollapsibleSection = ({ section, fontSizeClass, isOpen, toggle, theme, isDarkMode }) => {
+          const textColor = isDarkMode ? "text-slate-100" : "text-slate-800";
+          const subHeadingColor = isOpen ? theme.accent : textColor;
+
+          return (
+            <div className={`mb-5 rounded-md shadow-sm border overflow-hidden color-transition hover:shadow-md ${theme.border} ${theme.lightBg}`}>
+              <button 
+                onClick={toggle}
+                className={`w-full flex items-center justify-between p-5 text-left focus:outline-none group color-transition ${isOpen ? theme.lightBg : 'hover:bg-opacity-80'}`}
+              >
+                <div className="flex items-center gap-4">
+                    <div className={`p-2 rounded-md ${isOpen ? theme.lightBg : (isDarkMode ? 'bg-slate-800' : 'bg-slate-100')} color-transition border ${isDarkMode ? 'border-slate-700' : 'border-slate-200'}`}>
+                         <h3 className={`font-sans text-xl font-bold tracking-tight ${subHeadingColor}`}>{section.header}</h3>
+                    </div>
+                </div>
+                {isOpen ? 
+                    <ChevronDown className={`w-6 h-6 ${theme.primary}`} /> : 
+                    <ChevronRight className="w-6 h-6 text-slate-400 group-hover:text-slate-500" />
+                }
+              </button>
+              
+              {isOpen && (
+                <div className={`p-6 border-t ${theme.border} ${fontSizeClass} ${theme.lightBg}`}>
+                  <StyledText content={section.content} theme={theme} isDarkMode={isDarkMode} />
+                </div>
+              )}
+            </div>
+          );
+        };
+
+        const ChecklistSection = ({ section, fontSizeClass, isOpen, toggle, theme, isDarkMode }) => {
+          const [checkedItems, setCheckedItems] = useState({});
+
+          const handleCheck = (index) => {
+            setCheckedItems(prev => ({
+              ...prev,
+              [index]: !prev[index]
+            }));
+          };
+
+          const progress = Math.round((Object.keys(checkedItems).filter(k => checkedItems[k]).length / section.items.length) * 100);
+          const textColor = isDarkMode ? "text-slate-300" : "text-slate-700";
+
+          return (
+            <div className={`mb-5 rounded-md shadow-md border ${theme.border} overflow-hidden ${theme.lightBg}`}>
+              <button 
+                onClick={toggle}
+                className={`w-full flex items-center justify-between p-5 ${theme.lightBg} text-left focus:outline-none`}
+              >
+                <div className="flex items-center gap-3">
+                  <CheckCircle className={`w-6 h-6 ${theme.primary}`} />
+                  <h3 className={`font-sans text-xl font-bold tracking-tight ${theme.accent}`}>{section.header || "Checklist"}</h3>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className={`text-xs font-bold uppercase tracking-wider ${theme.primary} border ${theme.border} px-2 py-1 rounded-sm`}>{progress}% Done</span>
+                  {isOpen ? <ChevronDown className={`w-5 h-5 ${theme.primary}`} /> : <ChevronRight className={`w-5 h-5 ${theme.primary}`} />}
+                </div>
+              </button>
+              
+              {isOpen && (
+                <div className={`p-6 border-t ${theme.border}`}>
+                  <div className={`w-full h-1 rounded-full mb-6 overflow-hidden ${isDarkMode ? 'bg-slate-700' : 'bg-slate-200'}`}>
+                    <div 
+                      className={`h-full rounded-full transition-all duration-700 ease-out bg-gradient-to-r ${theme.gradient}`}
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    {section.items.map((item, idx) => (
+                      <label 
+                        key={idx} 
+                        className={`flex items-start gap-3 p-3 rounded-sm cursor-pointer transition-all duration-200 border ${checkedItems[idx] ? (isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-200') : 'border-transparent hover:bg-opacity-50'}`}
+                      >
+                        <div className="relative flex items-center mt-1">
+                          <input 
+                            type="checkbox" 
+                            className={`w-4 h-4 rounded-sm border-slate-400 focus:ring-0 ${theme.primary}`}
+                            checked={!!checkedItems[idx]}
+                            onChange={() => handleCheck(idx)}
+                          />
+                        </div>
+                        <span className={`${fontSizeClass} ${checkedItems[idx] ? 'text-slate-500 line-through decoration-1 decoration-slate-400' : `${textColor} font-medium`}`}>
+                          {item}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        };
+
+        const BilingualismStudyApp = () => {
+          const [activeWeek, setActiveWeek] = useState(7);
+          const [fontSize, setFontSize] = useState('text-base');
+          const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+          const [openSections, setOpenSections] = useState({});
+          const [isDarkMode, setIsDarkMode] = useState(false);
+
+          useEffect(() => {
+            const initialOpenState = {};
+            studyData.forEach(week => {
+              initialOpenState[week.week] = {};
+            });
+            setOpenSections(initialOpenState);
+          }, []);
+
+          useEffect(() => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }, [activeWeek]);
+
+          const toggleSection = (weekId, sectionIndex) => {
+            setOpenSections(prev => ({
+              ...prev,
+              [weekId]: {
+                ...prev[weekId],
+                [sectionIndex]: !prev[weekId]?.[sectionIndex]
+              }
+            }));
+          };
+
+          const toggleDarkMode = () => {
+              setIsDarkMode(!isDarkMode);
+          }
+
+          const getFontSizeClass = () => {
+            switch(fontSize) {
+              case 'text-lg': return 'text-lg';
+              case 'text-xl': return 'text-xl';
+              default: return 'text-base';
+            }
+          };
+
+          const currentData = studyData.find(d => d.week === activeWeek);
+          const theme = getTheme(currentData.colorKey, isDarkMode);
+
+          const baseBg = isDarkMode ? 'bg-slate-900' : 'bg-[#faf9f6]';
+          const headerBg = isDarkMode ? 'bg-slate-900/95 border-slate-700' : 'bg-[#faf9f6]/95 border-slate-200';
+          const sidebarBg = isDarkMode ? 'bg-slate-900' : 'bg-[#faf9f6]';
+
+          return (
+            <div className={`color-transition min-h-screen font-sans ${baseBg}`}>
+              
+              {/* Header */}
+              <header className={`sticky top-0 z-40 border-b shadow-sm ${headerBg}`}>
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between py-4">
+                  <div className="flex items-center gap-4">
+                    <div className={`p-2 rounded-md ${isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'} border color-transition shadow-sm`}>
+                        <BookOpen className={`w-6 h-6 ${theme.primary}`} />
+                    </div>
+                    <div className="hidden sm:block">
+                        <h1 className={`text-2xl font-serif font-bold tracking-tight ${isDarkMode ? 'text-slate-100' : 'text-slate-800'}`}>Bilingualism Guide</h1>
+                        <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-0.5">Interactive Master Note</p>
+                    </div>
+                    <h1 className={`sm:hidden text-xl font-serif font-bold ${isDarkMode ? 'text-slate-100' : 'text-slate-800'}`}>Bilingualism</h1>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    
+                    {/* Dark Mode Toggle */}
+                    <button 
+                        onClick={toggleDarkMode}
+                        className={`p-2 rounded-md border transition-all shadow-sm ${isDarkMode ? 'bg-slate-800 border-slate-700 text-yellow-400' : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600'}`}
+                    >
+                        {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                    </button>
+
+                    <div className={`hidden sm:flex items-center border rounded-md p-1 shadow-sm ${isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}>
+                      <button onClick={() => setFontSize('text-base')} className={`p-2 rounded-sm transition-all ${fontSize === 'text-base' ? (isDarkMode ? 'bg-slate-700 text-slate-100' : 'bg-slate-100 text-slate-900 font-bold') : 'text-slate-400 hover:text-slate-600'}`}><Type className="w-4 h-4" /></button>
+                      <button onClick={() => setFontSize('text-lg')} className={`p-2 rounded-sm transition-all ${fontSize === 'text-lg' ? (isDarkMode ? 'bg-slate-700 text-slate-100' : 'bg-slate-100 text-slate-900 font-bold') : 'text-slate-400 hover:text-slate-600'}`}><Type className="w-5 h-5" /></button>
+                      <button onClick={() => setFontSize('text-xl')} className={`p-2 rounded-sm transition-all ${fontSize === 'text-xl' ? (isDarkMode ? 'bg-slate-700 text-slate-100' : 'bg-slate-100 text-slate-900 font-bold') : 'text-slate-400 hover:text-slate-600'}`}><Type className="w-6 h-6" /></button>
+                    </div>
+
+                    <button className={`sm:hidden p-2 rounded-md hover:bg-opacity-80 border ${isDarkMode ? 'text-slate-300 border-slate-700 bg-slate-800' : 'text-slate-600 hover:bg-slate-100 border-slate-200'}`} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+                      {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                    </button>
+                  </div>
+                </div>
+              </header>
+
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+                
+                {/* Sidebar */}
+                <nav className={`
+                  lg:w-72 flex-shrink-0 lg:block
+                  ${mobileMenuOpen ? `block fixed inset-0 z-50 p-6 ${sidebarBg}` : 'hidden'}
+                  lg:static lg:bg-transparent lg:p-0
+                `}>
+                  {mobileMenuOpen && (
+                      <div className="flex justify-end mb-4 lg:hidden">
+                          <button onClick={() => setMobileMenuOpen(false)} className={`p-2 border rounded-full shadow-sm ${isDarkMode ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-white border-slate-200 text-slate-600'}`}>
+                              <X className="w-6 h-6"/>
+                          </button>
+                      </div>
+                  )}
+
+                  <div className="lg:sticky lg:top-28 space-y-3">
+                    <h2 className={`text-xs font-bold uppercase tracking-widest mb-4 px-2 hidden lg:block border-b pb-2 ${isDarkMode ? 'text-slate-500 border-slate-700' : 'text-slate-400 border-slate-200'}`}>Study Modules</h2>
+                    {studyData.map((data) => {
+                        const isActive = activeWeek === data.week;
+                        const itemTheme = getTheme(data.colorKey, isDarkMode);
+                        
+                        return (
+                          <button
+                            key={data.week}
+                            onClick={() => {
+                              setActiveWeek(data.week);
+                              setMobileMenuOpen(false);
+                            }}
+                            className={`
+                              w-full flex items-center gap-4 px-4 py-4 text-sm font-medium rounded-md transition-all duration-300 group border
+                              ${isActive 
+                                ? `shadow-md ${itemTheme.lightBg} ${itemTheme.border} ${itemTheme.accent}` 
+                                : `bg-transparent border-transparent text-slate-500 hover:shadow-sm ${isDarkMode ? 'hover:bg-slate-800 hover:border-slate-700 hover:text-slate-300' : 'hover:bg-white hover:border-slate-200 hover:text-slate-700'}`}
+                            `}
+                          >
+                            <div className={`
+                                p-2 rounded-md transition-colors duration-300 border
+                                ${isActive ? `${itemTheme.iconBg} ${isDarkMode ? 'border-slate-600' : 'border-slate-200'}` : `bg-transparent border-transparent ${isDarkMode ? 'group-hover:bg-slate-800 group-hover:border-slate-700' : 'group-hover:bg-slate-50 group-hover:border-slate-100'}`}
+                            `}>
+                                {data.icon}
+                            </div>
+                            <div className="text-left">
+                                <span className={`block text-xs font-bold uppercase tracking-wider mb-0.5 ${isActive ? itemTheme.primary : 'text-slate-500'}`}>Week {data.week}</span>
+                                <span className={`block font-serif text-lg ${isActive ? (isDarkMode ? 'text-slate-100' : 'text-slate-900') + ' font-bold' : 'text-slate-500'}`}>{data.title.replace('Week ' + data.week + ': ', '')}</span>
+                            </div>
+                          </button>
+                        );
+                    })}
+                  </div>
+                </nav>
+
+                {/* Main Content */}
+                <main className="flex-1 min-w-0">
+                  <div className={`relative overflow-hidden p-8 rounded-md shadow-lg mb-8 bg-gradient-to-br ${theme.gradient} text-white border border-white/10`}>
+                    <div className="relative z-10">
+                        <span className="inline-block px-3 py-1 rounded-sm bg-white/10 backdrop-blur-sm text-xs font-bold uppercase tracking-widest mb-4 border border-white/20">
+                            Current Module
+                        </span>
+                        <h2 className="text-3xl sm:text-4xl font-serif font-bold mb-3 leading-tight">{currentData.fullTitle}</h2>
+                        <div className="flex items-center gap-2 text-white/80 text-sm font-medium mt-6 pt-6 border-t border-white/10">
+                             <span>{currentData.sections.length} Key Topics</span>
+                             <span className="mx-2 text-white/40">•</span>
+                             <span>{currentData.quiz.length} Practice MCQs</span>
+                        </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-6">
+                    {currentData.sections.map((section, index) => {
+                      const isOpen = openSections[activeWeek]?.[index] ?? false;
+
+                      if (section.type === 'checklist') {
+                        return (
+                          <ChecklistSection 
+                            key={index} 
+                            section={section} 
+                            fontSizeClass={getFontSizeClass()} 
+                            isOpen={isOpen}
+                            toggle={() => toggleSection(activeWeek, index)}
+                            theme={theme}
+                            isDarkMode={isDarkMode}
+                          />
+                        );
+                      }
+                      
+                      return (
+                        <CollapsibleSection 
+                          key={index} 
+                          section={section} 
+                          fontSizeClass={getFontSizeClass()} 
+                          isOpen={isOpen}
+                          toggle={() => toggleSection(activeWeek, index)}
+                          theme={theme}
+                          isDarkMode={isDarkMode}
+                        />
+                      );
+                    })}
+                    
+                    {/* Quiz Section rendered at the bottom of the week */}
+                    <QuizSection 
+                        quizData={currentData.quiz} 
+                        theme={theme} 
+                        isDarkMode={isDarkMode} 
+                    />
+
+                  </div>
+                  
+                  {/* Footer area */}
+                  <div className={`mt-12 text-center text-sm pb-8 font-serif italic border-t pt-8 ${isDarkMode ? 'text-slate-500 border-slate-700' : 'text-slate-400 border-slate-200'}`}>
+                      <p>Designed for focused study • Good luck on your exam!</p>
+                  </div>
+                </main>
+              </div>
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<BilingualismStudyApp />);
+    </script>
+</body>
+</html>
